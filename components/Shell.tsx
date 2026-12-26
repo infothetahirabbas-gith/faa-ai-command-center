@@ -61,7 +61,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/tahir/" className="mt-4 inline-block rounded-full bg-[#0e7490] px-6 py-3 text-sm font-extrabold text-white">Log in</a></div></main>;
   }
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]"><a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#0e7490] focus:px-5 focus:py-3 focus:font-extrabold focus:text-white">Skip to main content</a>
       <aside className="bg-[#171a21] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="flex items-center justify-between gap-3 px-5 py-4">
           <Link href="/" className="flex items-center gap-3" aria-label="FAA AI Command Center home">
@@ -111,7 +111,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </header>
-        <main className="mx-auto max-w-[1400px] px-5 py-6">{children}</main>
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1400px] px-5 py-6">{children}</main>
         {pathname !== "/assistant/" ? (
           <Link href="/assistant/" aria-label="Open AI Personal Assistant" className="fixed bottom-24 right-4 z-20 rounded-full bg-[#0e7490] px-5 py-3 text-sm font-extrabold text-white shadow-xl lg:bottom-5 lg:right-5">Ask AI</Link>
         ) : null}
