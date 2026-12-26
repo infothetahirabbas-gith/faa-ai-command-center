@@ -67,3 +67,36 @@ export function parseVoiceCommand(raw: string): VoiceAction {
   if (slug !== null && low.split(/\s+/).length <= 3) return { kind: "open", module: slug || "dashboard", href: slug ? `/${slug}/` : "/" };
   return { kind: "unknown" };
 }
+
+// Assistant language: Roman Urdu by default, Urdu script toggle, English
+// only when the user writes English or selects it. Accuracy guardrails:
+// only entered or connected data, source and missing sources always stated,
+// numbers, names and dates are never invented.
+export type AssistantLanguage = "roman-urdu" | "urdu" | "english";
+export const DEFAULT_ASSISTANT_LANGUAGE: AssistantLanguage = "roman-urdu";
+export function detectAssistantLanguage(text: string, selected: AssistantLanguage = DEFAULT_ASSISTANT_LANGUAGE): AssistantLanguage {
+  if (/[\u0600-\u06FF]/.test(text)) return "urdu";
+  if (selected === "english") return "english";
+  const englishSignals = /\b(show|give|what|how|why|open|report of|sales today|employee report|please|the|and)\b/i;
+  const urduSignals = /\b(aaj|ki|ka|ke|do|dikhao|batao|kitni|kitne|kyun|hai|hain|karo|kholo|wala|wali|mujhe|mera|meri)\b/i;
+  if (englishSignals.test(text) && !urduSignals.test(text)) return "english";
+  return selected === "urdu" ? "urdu" : "roman-urdu";
+}
+export function missingDataAnswerRomanUrdu(moduleName: string, missing: string): string {
+  return [
+    `Sach ye hai: ${moduleName} ka asal data abhi available nahi hai, is liye main koi number, naam ya date invent nahi karunga.`,
+    `Verified fact: connected source se records analyzed 0 hain.`,
+    `Missing source: ${missing} abhi Not connected hai.`,
+    `Data laane ka tareeqa: module mein record add ya CSV/JSON import karein, ya Settings mein integration connect karein. Phir main source, period aur records analyzed ke saath perfect info dunga.`,
+    `AI interpretation, prediction aur recommendation data ke baghair nahi di jayegi, taake info hamesha accurate rahe.`,
+  ].join(" ");
+}
+export function accuracySections(input: { verified: string; calculated: string; recordsAnalyzed: number; missingSources: string[] }): string {
+  return [
+    `Verified fact: ${input.verified}`,
+    `Calculated metric: ${input.calculated}`,
+    `Records analyzed: ${input.recordsAnalyzed}. Source: entered ya connected records only.`,
+    `Missing sources: ${input.missingSources.length ? input.missingSources.join(", ") : "koi nahi"}.`,
+    `AI interpretation, prediction aur recommendation alag se label hongi, verified fact se mix nahi hongi.`,
+  ].join(" ");
+}

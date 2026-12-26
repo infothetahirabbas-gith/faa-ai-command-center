@@ -64,10 +64,10 @@ export function parseIntent(text: string, previous?: Intent | null): Intent {
     missingIntegration: "Connected source systems and the database", followUp: false, action: act?.action ?? null, approvalLevel: act?.level ?? "low" };
 }
 export function answerFor(intent: Intent): string {
-  const base = `Data unavailable from the connected source. The ${intent.report} for ${intent.period.toLowerCase()} needs ${intent.missingIntegration}, which is not connected yet. Connect it in Settings and Integrations, then ask again and I will answer from real records with source, freshness and records analyzed.`;
+  const base = `Sach ye hai: ${intent.report} (${intent.period}) ka asal data abhi available nahi hai, main koi number invent nahi karunga. Verified fact: connected source se records analyzed 0 hain. Missing source: ${intent.missingIntegration} abhi Not connected hai. Data laane ka tareeqa: module mein record add ya import karein, ya Settings mein integration connect karein. Phir source, freshness aur records analyzed ke saath perfect info dunga.`;
   if (!intent.action) return base;
-  const gate = intent.approvalLevel === "high" ? "explicit CEO approval" : intent.approvalLevel === "medium" ? "your confirmation" : "no approval beyond your instruction";
-  return `${base} Proposed action: ${intent.action}. Approval level: ${intent.approvalLevel}, requires ${gate}. It cannot execute until the database and source systems connect, and I will not claim it done before the backend confirms.`;
+  const gate = intent.approvalLevel === "high" ? "explicit CEO approval" : intent.approvalLevel === "medium" ? "aap ki confirmation" : "aap ki instruction";
+  return `${base} Proposed action: ${intent.action}. Approval level: ${intent.approvalLevel}, ${gate} chahiye. Database aur source connect hue baghair execute nahi hoga, aur backend confirm kare baghair done kabhi nahi bolunga.`;
 }
 export const QUICK_COMMANDS = [
   "Aaj ki complete company report do",
