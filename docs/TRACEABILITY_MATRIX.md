@@ -1,4 +1,4 @@
-# Traceability Matrix, FAA AI Command Center v0.9.0, 26 Dec 2026
+# Traceability Matrix, AVADA v0.9.0, 26 Dec 2026
 
 Status legend: Not Started, In Progress, Implemented, Tested, Verified,
 Blocked, Failed. Verified only after automated tests plus live plain-URL

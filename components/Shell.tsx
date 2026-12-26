@@ -52,31 +52,31 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }
   const isLoginPage = pathname === "/tahir/" || pathname === "/tahir" || pathname === "/login/" || pathname === "/login";
   if (!authChecked && !isLoginPage) {
-    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><p className="muted mt-1 text-sm">Checking secure login...</p></div></main>;
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="AVADA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">AVADA</p><p className="muted mt-1 text-sm">Checking secure login...</p></div></main>;
   }
   if (isLoginPage && !loggedIn) {
     return <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-8" aria-label="Secure login only">{children}</main>;
   }
   if (!loggedIn) {
-    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/tahir/" className="mt-4 inline-block rounded-full bg-[#0e7490] px-6 py-3 text-sm font-extrabold text-white">Log in</a></div></main>;
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="AVADA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">AVADA</p><a href="/tahir/" className="mt-4 inline-block rounded-full bg-[#0e7490] px-6 py-3 text-sm font-extrabold text-white">Log in</a></div></main>;
   }
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]"><a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#0e7490] focus:px-5 focus:py-3 focus:font-extrabold focus:text-white">Skip to main content</a>
       <aside className="bg-[#171a21] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="flex items-center justify-between gap-3 px-5 py-4">
-          <Link href="/" className="flex items-center gap-3" aria-label="FAA AI Command Center home">
+          <Link href="/" className="flex items-center gap-3" aria-label="AVADA home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="FAA logo" width={44} height={44} />
+            <img src="/logo.svg" alt="AVADA logo" width={44} height={44} />
             <span>
-              <span className="block text-lg font-extrabold tracking-wide">FAA</span>
-              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#c9a227]">AI Command Center</span>
+              <span className="block text-lg font-extrabold tracking-wide">AVADA</span>
+              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#c9a227]">One Platform</span>
             </span>
           </Link>
           <button className="min-h-[44px] rounded-lg border border-white/25 px-4 py-2 text-sm font-bold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
             Menu
           </button>
         </div>
-        <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel, AI Business Operating System (FAA AI OS). 23 modules, Phase 1 core plus backend architecture.</p>
+        <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel. One Platform. Total Business Intelligence.</p>
         <nav aria-label="Main" className={`${open ? "block" : "hidden"} px-3 pb-5 lg:block`}>
           {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/tahir/", label: "Secure Login" }, { href: "/accounts/", label: "Employee Accounts" }, { href: "/login-security/", label: "Login Security" }, { href: "/performance/", label: "CEO Performance" }, { href: "/closing-reports/", label: "Daily Closing Reports" }, { href: "/awards/", label: "Awards Center" }, { href: "/my-performance/", label: "My Performance" }, { href: "/enterprise-intelligence/", label: "Enterprise Intelligence Center" }, { href: "/modules-93-120/", label: "Advanced Intelligence" }, { href: "/api-docs/", label: "API / Webhook Docs" }, { href: "/implementation/", label: "Implementation Audit" }, { href: "/settings/", label: "Settings" }].map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
@@ -121,7 +121,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <footer className="muted px-5 pb-8 text-xs">
-          FAA AI Command Center, 23 modules. Internal system: no customer, employee or finance data is published here. Authentication and integrations are pending owner credentials and are labelled as such.
+          AVADA. One Platform. Total Business Intelligence. Internal system: no customer, employee or finance data is published here. Authentication and integrations are pending owner credentials and are labelled as such.
         </footer>
       </div>
     </div>

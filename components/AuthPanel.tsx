@@ -144,7 +144,7 @@ export function RecoveryCodesSettings() {
   useEffect(() => { setCodes(loadJson<string[]>(RECOVERY_CODES_PENDING_KEY, [])); }, []);
   if (!codes.length) return null;
   const download = () => {
-    const blob = new Blob([`FAA AI Command Center recovery codes\n${codes.join("\n")}\nKeep them safe, do not share.`], { type: "text/plain" });
+    const blob = new Blob([`AVADA recovery codes\n${codes.join("\n")}\nKeep them safe, do not share.`], { type: "text/plain" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "faa-recovery-codes.txt"; a.click();
   };
   return (

@@ -1,6 +1,6 @@
 # Architecture
 
-FAA AI Command Center, Fly Aviation Travel AI Business Operating System.
+AVADA, Fly Aviation Travel One Platform. Total Business Intelligence.
 PRD 2.0 is WHAT, Master Development Prompt is HOW.
 
 ## Layers

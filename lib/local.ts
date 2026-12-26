@@ -189,7 +189,7 @@ export function rate(numerator: number, denominator: number): string {
 export function generateReport(reportType: string, records: LocalRecord[], generatedAt: string): string {
   const k = computeKpis(records);
   const lines = [
-    `FAA AI Command Center report: ${reportType}`,
+    `AVADA report: ${reportType}`,
     `Generated: ${generatedAt}`,
     "Source: records entered in this browser (local workspace data). Connected company sources: Not connected, so external company data is unavailable and excluded, never estimated.",
     `Records analyzed: ${k.total}`,

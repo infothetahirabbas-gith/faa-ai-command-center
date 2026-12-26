@@ -1,6 +1,6 @@
-# FAA AI Command Center
+# AVADA
 
-Fly Aviation Travel, AI Business Operating System (FAA AI OS). Version 0.2.0:
+Fly Aviation Travel, One Platform. Total Business Intelligence (AVADA). Version 0.2.0:
 23 modules as real routes, executive dashboard, AI Personal Assistant,
 backend API architecture and integration interfaces, with honest Not
 connected states until integrations and credentials are provided.

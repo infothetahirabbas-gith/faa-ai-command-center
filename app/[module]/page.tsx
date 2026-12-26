@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
   const { module } = await params;
   const def = MODULES.find((m) => m.slug === module);
   return def
-    ? { title: `${def.title} | FAA AI Command Center`, description: def.purpose }
-    : { title: "FAA AI Command Center" };
+    ? { title: `${def.title} | AVADA`, description: def.purpose }
+    : { title: "AVADA" };
 }
 
 export default async function ModulePage({ params }: { params: Promise<{ module: string }> }) {

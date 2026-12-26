@@ -38,11 +38,11 @@ export default function Dashboard() {
       <section className="fade-up rounded-3xl border-2 border-[#0e7490] p-6" aria-label="Executive command center">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-[#0e7490] px-4 py-1.5 text-sm font-extrabold text-white">Fly Aviation Travel</span>
-          <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Your Company. Your Data. Your AI.</span>
+          <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">One Platform. Total Business Intelligence.</span>
           <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">Executive Dashboard</span>
         </div>
-        <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">FAA AI Command Center</h1>
-        <p className="mt-3 text-lg font-bold">Executive intelligence for every department. One secure command center for people, customers, sales, finance and operations, with verified data and clear decisions.</p>
+        <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">AVADA</h1>
+        <p className="mt-3 text-lg font-bold">One Platform. Total Business Intelligence. People, customers, sales, finance and operations in one secure place, with verified data and clear decisions.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick actions">
           {[
             ["Voice Assistant", "Speak naturally and receive a clear spoken answer", "/assistant/#voice-agent"],

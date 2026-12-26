@@ -1,4 +1,4 @@
-# FAA AI Command Center, Expansion Guide
+# AVADA, Expansion Guide
 
 The system is expandable by the owner without code changes, and by
 developers through governed extension points.

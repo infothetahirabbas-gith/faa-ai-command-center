@@ -1,5 +1,8 @@
 # Development Status
 
+## AVADA Rename, 26 Dec 2026 (v1.6.0)
+System renamed AVADA. One Platform. Total Business Intelligence. No AI suffix in brand or target URL. Target login https://avadaone.vercel.app/tahir, old faa-ai-command-center.vercel.app kept working. Fly Aviation Travel logo and company context preserved. Internal storage keys unchanged so entered records and Super Admin login are preserved.
+
 ## 100/100 Maximization, 26 Dec 2026 (v1.5.0)
 Honest score 82/100, 100/100 NOT awarded. Secure Credential Connection Center in Settings: exact env names, copy buttons, Test connection honest validation, /api/credentials rate-limited boolean-only status, secrets never entered in UI/chat/GitHub. Backup integrity checksum, recursive secret stripping, tamper-refused restore validation tested locally. Skip-to-content accessibility, security headers hardened, compression on, powered-by off. Login /tahir only preserved, no red, graphs and premium colors preserved. Remaining 18 points by blocker in docs/SCORE_100.md: database/server auth 6, live integrations 5, workers/Redis/S3/ML 3, face provider 1, real history 1, load/pen/server-restore evidence 2.
 

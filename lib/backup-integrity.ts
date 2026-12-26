@@ -23,12 +23,12 @@ export function checksum(text: string): string {
 export interface BackupFile { app:string; version:number; exportedAt:string; checksum:string; data:unknown; }
 export function buildVerifiedBackup(data: unknown, now = new Date().toISOString()): BackupFile {
   const safe = stripSecrets(data);
-  return { app:"FAA AI Command Center", version:2, exportedAt:now, checksum:checksum(JSON.stringify(safe)), data:safe };
+  return { app:"AVADA", version:2, exportedAt:now, checksum:checksum(JSON.stringify(safe)), data:safe };
 }
 export function validateRestore(file: unknown): { ok:boolean; error:string; data:unknown } {
   if (!file || typeof file!=="object") return {ok:false,error:"Backup file is not a valid object.",data:null};
   const f = file as Partial<BackupFile>;
-  if (f.app!=="FAA AI Command Center") return {ok:false,error:"Backup app name does not match FAA AI Command Center.",data:null};
+  if (f.app!=="AVADA" && f.app!=="FAA AI Command Center") return {ok:false,error:"Backup app name does not match AVADA.",data:null};
   if (typeof f.checksum!=="string" || !("data" in f)) return {ok:false,error:"Backup checksum or data is missing.",data:null};
   if (checksum(JSON.stringify(f.data))!==f.checksum) return {ok:false,error:"Backup checksum mismatch. File was changed or corrupted. Restore refused.",data:null};
   return {ok:true,error:"",data:f.data};

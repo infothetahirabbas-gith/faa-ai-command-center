@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 describe("visible executive homepage", () => {
   it("homepage shows premium professional wording, no version or module numbers", () => {
     const page = readFileSync("app/page.tsx", "utf8");
-    for (const marker of ["FAA AI Command Center", "Fly Aviation Travel", "Your Company. Your Data. Your AI.",
-      "Executive intelligence for every department", "Secure Login", "Employee Accounts", "Login Security",
+    for (const marker of ["AVADA", "Fly Aviation Travel", "One Platform. Total Business Intelligence.",
+      "One Platform. Total Business Intelligence", "Secure Login", "Employee Accounts", "Login Security",
       "Voice Assistant", "WhatsApp Command", "Email Intelligence", "People and Leadership",
       "Access Management", "Expand the System", "Company Memory", "AI Analysis",
       "Performance Command", "Daily Closing Reports", "Awards Center", "My Performance", "Enterprise Intelligence", "Settings"]) {

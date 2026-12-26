@@ -39,6 +39,6 @@ export const INTEGRATION_SLOTS = [
 ];
 export function buildBackup(parts: Record<string, unknown>): Record<string, unknown> {
   const { whatsappConnection: _w, accessToken: _a, verifyToken: _v, ...safe } = parts as Record<string, unknown>;
-  return { app: "FAA AI Command Center", version: 1, exportedAt: new Date().toISOString(),
+  return { app: "AVADA", version: 1, exportedAt: new Date().toISOString(),
     note: "Full system backup. Secrets and WhatsApp tokens are never included.", ...safe };
 }

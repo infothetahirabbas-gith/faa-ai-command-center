@@ -23,7 +23,7 @@ export async function analyzeWithGemini(input: { question: string; summary: unkn
   if (!key) return { ok: false, connected: false, model,
     answer: "Gemini AI Not connected: server par GEMINI_API_KEY ya GOOGLE_AI_STUDIO_API_KEY set nahi hai. Local analysis available hai, koi figure invent nahi ki gayi." };
   const prompt = [
-    "You are the FAA AI Command Center analyst for Fly Aviation Travel.",
+    "You are the AVADA analyst for Fly Aviation Travel.",
     "Default language Roman Urdu hai. Sirf tab English mein jawab dein jab user ne English mein likha ho ya English select ki ho. Urdu script sirf tab jab user Urdu script mein likhe.",
     "Accuracy lazmi hai: numbers, naam, dates kabhi invent na karein. Data missing ho to Roman Urdu mein saaf batayein kya missing hai aur data kaise add ya connect hoga.",
     "Use ONLY the governed summary JSON below. Never invent numbers, prices, availability or confirmations.",

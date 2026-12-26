@@ -79,11 +79,11 @@ export function inviteUrl(origin: string, grant: AccessGrant): string {
 export function inviteMessage(grant: AccessGrant, origin: string): string {
   const thing = grant.scope === "record" ? `record "${grant.scopeTitle}"` :
     grant.scope === "report" ? `report "${grant.scopeTitle}"` :
-    grant.scope === "dashboard" ? "dashboard view" : `${grant.scopeTitle || "FAA AI Command Center"} module`;
-  return `Assalam o alaikum ${grant.name}, aap ko FAA AI Command Center mein ${thing} ka access diya gaya hai. Role: ${grant.role}. Invite link: ${inviteUrl(origin, grant)} Invite code: ${grant.inviteCode}${grant.expiry ? ` Expiry: ${grant.expiry}.` : ""} Note: real login production auth connect hone par activate hoga.`;
+    grant.scope === "dashboard" ? "dashboard view" : `${grant.scopeTitle || "AVADA"} module`;
+  return `Assalam o alaikum ${grant.name}, aap ko AVADA mein ${thing} ka access diya gaya hai. Role: ${grant.role}. Invite link: ${inviteUrl(origin, grant)} Invite code: ${grant.inviteCode}${grant.expiry ? ` Expiry: ${grant.expiry}.` : ""} Note: real login production auth connect hone par activate hoga.`;
 }
 export function mailtoInvite(grant: AccessGrant, origin: string): string {
-  return `mailto:${encodeURIComponent(grant.email)}?subject=${encodeURIComponent("FAA AI Command Center access invite")}&body=${encodeURIComponent(inviteMessage(grant, origin))}`;
+  return `mailto:${encodeURIComponent(grant.email)}?subject=${encodeURIComponent("AVADA access invite")}&body=${encodeURIComponent(inviteMessage(grant, origin))}`;
 }
 export function whatsappInvite(grant: AccessGrant, origin: string): string {
   const number = grant.phone.replace(/[^\d]/g, "");
