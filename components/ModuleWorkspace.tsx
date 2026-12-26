@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ROLE_PERMISSIONS } from "@/lib/auth";
+import { canSendReply, inboxItems, replyLink, unreadSummary, type ReplyDraft } from "@/lib/inbox";
+import {
+  MEMORY_KEY, MEMORY_REFRESH_KEY, SEED_FACTS, findConflicts, knowledgeAnswer, memoryStats,
+  mergeFacts, type MemoryFact,
+} from "@/lib/knowledge";
 import {
   CUSTOM_FIELDS_KEY, CUSTOM_MODULES_KEY, INTEGRATION_SLOTS, MODULE_ICONS, addCustomField,
   buildBackup, createCustomModule, type CustomField, type CustomModule,
@@ -127,6 +132,12 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
   const [grantMatrix, setGrantMatrix] = useState<PermissionMatrix>(() => presetMatrix("Manager"));
   const [editingGrant, setEditingGrant] = useState<string | null>(null);
   const [showAccess, setShowAccess] = useState(false);
+  const [replyDraft, setReplyDraft] = useState<ReplyDraft | null>(null);
+  const [emailConnect, setEmailConnect] = useState({ method: "Gmail OAuth", email: "", imapHost: "", imapPort: "993", username: "" });
+  const [memoryFacts, setMemoryFacts] = useState<MemoryFact[]>(SEED_FACTS);
+  const [memoryRefresh, setMemoryRefresh] = useState("");
+  const [factForm, setFactForm] = useState({ topic: "company", fact: "", source: "Manual owner fact", sourceUrl: "" });
+  const [editingFact, setEditingFact] = useState<string | null>(null);
   const [customModules, setCustomModules] = useState<CustomModule[]>([]);
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [customValues, setCustomValues] = useState<Record<string, string>>({});
@@ -156,6 +167,8 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
     setCustomOptions(loadJson<CustomOptions>(OPTIONS_KEY, {}));
     setGrants(loadJson<AccessGrant[]>(ACCESS_KEY, []));
     setCustomModules(loadJson<CustomModule[]>(CUSTOM_MODULES_KEY, []));
+    setMemoryFacts(mergeFacts(SEED_FACTS, loadJson<MemoryFact[]>(MEMORY_KEY, [])));
+    setMemoryRefresh(loadJson<string>(MEMORY_REFRESH_KEY, ""));
     setCustomFields(loadJson<CustomField[]>(CUSTOM_FIELDS_KEY, []));
     const wa = loadJson<WhatsAppConnection | null>(WHATSAPP_KEY, null);
     setWaConn(wa); if (wa) setWaForm({ ...wa });
@@ -333,6 +346,34 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
       if (Array.isArray(data.customFields)) { setCustomFields(data.customFields as CustomField[]); saveJson(CUSTOM_FIELDS_KEY, data.customFields); }
       setNotice("Backup import complete. Page refresh par nav aur dashboard update ho jayenge.");
     } catch { setNotice("Backup import fail: valid FAA backup JSON nahi hai."); }
+  }
+  function persistMemory(next: MemoryFact[], action: string, detail: string) {
+    setMemoryFacts(next); saveJson(MEMORY_KEY, next.filter((f) => !SEED_FACTS.some((seed) => seed.id === f.id)));
+    persistAll(all, action, detail);
+  }
+  async function refreshMemory() {
+    setNotice("Memory refresh ho raha hai flyaviationtravel.com aur faatravel.vercel.app se...");
+    try {
+      const res = await fetch("/api/knowledge/refresh/", { method: "POST" });
+      const body = await res.json();
+      const stamp = body.data?.refreshedAt ?? new Date().toISOString();
+      setMemoryRefresh(stamp); saveJson(MEMORY_REFRESH_KEY, stamp);
+      persistAll(all, "memory.refreshed", body.message ?? "Memory refresh");
+      setNotice(body.message ?? "Memory refresh complete.");
+    } catch { setNotice("Memory refresh fail, purani memory waisi ki waisi hai."); }
+  }
+  function saveFact() {
+    if (factForm.fact.trim().length < 10) { setNotice("Fact kam az kam 10 characters ka likhein, source ke saath."); return; }
+    const now = new Date().toISOString().slice(0, 10);
+    if (editingFact) {
+      persistMemory(memoryFacts.map((f) => f.id === editingFact ? { ...f, ...factForm, fetchedAt: now } : f), "memory.fact_edited", factForm.fact.slice(0, 80));
+      setNotice("Memory fact update ho gaya.");
+    } else {
+      const fact: MemoryFact = { id: `manual-${Date.now()}`, ...factForm, fetchedAt: now };
+      persistMemory(mergeFacts(memoryFacts, [fact]), "memory.fact_added", fact.fact.slice(0, 80));
+      setNotice("Memory fact add ho gaya, assistant ab isay source ke saath use karega.");
+    }
+    setEditingFact(null); setFactForm({ topic: "company", fact: "", source: "Manual owner fact", sourceUrl: "" });
   }
   function saveWhatsApp() {
     const errs = validateWhatsAppConnection(waForm);
@@ -1001,6 +1042,8 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
                 <h3 className="font-extrabold">WhatsApp connection</h3>
                 <p className="muted mt-1 text-sm">WhatsApp module mein Connect WhatsApp panel hai: number, display name, branch, assigned employee, Phone Number ID, WABA ID, token aur webhook. Status abhi: {whatsappStatus(waConn)}.</p>
                 <a href="/whatsapp/" className="mt-2 inline-block rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Open Connect WhatsApp</a>
+                <button type="button" className={`${btnCls} ml-2 mt-2`} onClick={refreshMemory}>Refresh memory from website</button>
+                <p className="muted mt-1 text-xs">Company memory flyaviationtravel.com aur faatravel.vercel.app se trained hai, Knowledge Brain mein stats aur facts hain.</p>
               </div>
               <div>
               <h3 className="font-extrabold">Exact owner actions to connect real company data</h3>
@@ -1012,10 +1055,54 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
           ) : null}
 
           {slug === "knowledge" ? (
-            <div>
-              <h3 className="font-extrabold">Knowledge search over entered documents</h3>
-              <p className="muted mt-2 text-sm">Add documents as records in this module, then search them in Records. Assistant answers cite entered knowledge only; semantic indexing needs storage, database and LLM credentials.</p>
-              <p className="mt-2 text-sm font-semibold">{assistantLocalAnswer("knowledge", "Company Knowledge Brain", all) ?? "No knowledge documents entered yet."}</p>
+            <div className="space-y-5">
+              <div>
+                <h3 className="font-extrabold">Company Memory, trained from flyaviationtravel.com aur faatravel.vercel.app</h3>
+                <p className="muted mt-1 text-sm">
+                  Memory stats: {memoryStats(memoryFacts).total} facts.
+                  {Object.entries(memoryStats(memoryFacts).bySource).map(([src, n]) => ` ${src}: ${n}.`).join("")}
+                  {" "}Last refresh: {memoryRefresh ? new Date(memoryRefresh).toLocaleString() : `seed fetched ${memoryStats(memoryFacts).lastFetched}`}.
+                  Har fact ke saath source URL aur fetched date hai, assistant Roman Urdu mein source cite karke jawab deta hai, invent kabhi nahi.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" className={primaryCls} onClick={refreshMemory}>Refresh memory from website</button>
+                  <button type="button" className={btnCls} onClick={() => downloadFile("faa-company-memory.json", JSON.stringify(memoryFacts, null, 2), "application/json")}>Export memory JSON</button>
+                  <label className={`${btnCls} cursor-pointer`}>Import memory JSON
+                    <input type="file" accept=".json" className="hidden" onChange={async (e) => {
+                      const f = e.target.files?.[0]; if (!f) return;
+                      try { const incoming = JSON.parse(await f.text()) as MemoryFact[]; persistMemory(mergeFacts(memoryFacts, incoming), "memory.imported", `${incoming.length} facts imported`); setNotice("Memory import complete, duplicates merge ho gaye."); }
+                      catch { setNotice("Memory import fail: valid JSON nahi."); }
+                      e.target.value = "";
+                    }} /></label>
+                </div>
+                <p className="mt-3 text-sm font-semibold">{knowledgeAnswer("company branches services contact", memoryFacts)}</p>
+              </div>
+              {findConflicts(memoryFacts).map((c) => (
+                <div key={c.topic} className="rounded-xl border border-dashed p-4">
+                  <h4 className="font-extrabold">Conflict side by side: {c.topic}</h4>
+                  <ul className="mt-2 space-y-1 text-sm">{c.facts.map((f) => <li key={f.id}>{f.fact} <span className="muted">({f.source}, {f.sourceUrl}, {f.fetchedAt})</span></li>)}</ul>
+                </div>
+              ))}
+              <div>
+                <h4 className="font-extrabold">{editingFact ? "Edit memory fact" : "Add memory fact manually"}</h4>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="text-sm font-semibold">Topic<input value={factForm.topic} onChange={(e) => setFactForm({ ...factForm, topic: e.target.value })} className={inputCls} /></label>
+                  <label className="text-sm font-semibold">Source<input value={factForm.source} onChange={(e) => setFactForm({ ...factForm, source: e.target.value })} className={inputCls} /></label>
+                  <label className="text-sm font-semibold">Source URL<input value={factForm.sourceUrl} onChange={(e) => setFactForm({ ...factForm, sourceUrl: e.target.value })} className={inputCls} placeholder="https://flyaviationtravel.com/..." /></label>
+                  <label className="text-sm font-semibold">Fact<input value={factForm.fact} onChange={(e) => setFactForm({ ...factForm, fact: e.target.value })} className={inputCls} placeholder="Verified fact, apne alfaaz mein" /></label>
+                </div>
+                <button type="button" className={`${primaryCls} mt-3`} onClick={saveFact}>{editingFact ? "Save fact" : "Add fact to memory"}</button>
+              </div>
+              <ul className="space-y-2">{memoryFacts.map((f) => (
+                <li key={f.id} className="surface rounded-xl px-4 py-3 text-sm">
+                  <strong>{f.topic}</strong>: {f.fact}<br />
+                  <span className="muted">Source: {f.source}, {f.sourceUrl}, fetched {f.fetchedAt}</span>
+                  <span className="mt-2 flex gap-2">
+                    <button className={btnCls} onClick={() => { setEditingFact(f.id); setFactForm({ topic: f.topic, fact: f.fact, source: f.source, sourceUrl: f.sourceUrl }); }}>Edit</button>
+                    <button className={btnCls} onClick={() => { if (window.confirm("Ye memory fact delete kar dein?")) persistMemory(memoryFacts.filter((x) => x.id !== f.id), "memory.fact_deleted", f.fact.slice(0, 80)); }}>Delete</button>
+                  </span>
+                </li>
+              ))}</ul>
             </div>
           ) : null}
 

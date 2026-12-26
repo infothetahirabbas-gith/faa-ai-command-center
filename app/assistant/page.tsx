@@ -7,21 +7,24 @@ import {
   RECORDS_KEY, activeRecords, assistantLocalAnswer, buildAnalysisSummary, computeSalesTotals,
   createEmployeeRecord, globalSearch, loadJson, migrateDrafts, removeRecords, saveJson, type LocalRecord,
 } from "@/lib/local";
-import { parseVoiceCommand } from "@/lib/voice";
+import { DEFAULT_ASSISTANT_LANGUAGE, detectAssistantLanguage, parseVoiceCommand, type AssistantLanguage } from "@/lib/voice";
 import { ACCESS_KEY, whoHasAccess, type AccessGrant } from "@/lib/access";
+import { MEMORY_KEY, SEED_FACTS, knowledgeAnswer, mergeFacts, type MemoryFact } from "@/lib/knowledge";
+import { inboxItems, unreadSummary } from "@/lib/inbox";
 
 type Turn = { role: "ceo" | "assistant"; text: string; intent?: Intent };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking" | "unsupported";
 
 export default function AssistantPage() {
   const [turns, setTurns] = useState<Turn[]>([
-    { role: "assistant", text: "Assalam o alaikum. Main FAA AI Personal Assistant hoon. English ya Roman Urdu mein poochain, voice ya text se. Main sirf connected data se jawab dunga, number kabhi invent nahi karunga." },
+    { role: "assistant", text: "Assalam o alaikum Tahir bhai. Main FAA AI Personal Assistant hoon, hamesha Roman Urdu mein baat karunga jab tak aap English na select karein. Voice ya text se poochain. Main sirf entered ya connected data se perfect info dunga, number, naam ya date kabhi invent nahi karunga. Data missing hoga to saaf bataunga kya missing hai aur data kaise aayega." },
   ]);
   const [input, setInput] = useState("");
   const [voice, setVoice] = useState<VoiceState>("idle");
   const [transcript, setTranscript] = useState("");
   const [supported, setSupported] = useState<boolean | null>(null);
   const [lang, setLang] = useState("en-PK");
+  const [assistantLang, setAssistantLang] = useState<AssistantLanguage>(DEFAULT_ASSISTANT_LANGUAGE);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceName, setVoiceName] = useState("");
   const [speed, setSpeed] = useState(1);
@@ -60,8 +63,18 @@ export default function AssistantPage() {
     setVoice("thinking");
     const localRecords0 = migrateDrafts(loadJson<LocalRecord[]>(RECORDS_KEY, []));
     const action = parseVoiceCommand(text);
+    const detectedLang = detectAssistantLanguage(text, assistantLang);
     let actionAnswer: string | null = null;
-    if (/(access|kis ko access|who has access)/i.test(text)) {
+    if (/(unread|whatsapp.*msg|messages aaye|email check|inbox)/i.test(text)) {
+      const items = inboxItems(localRecords0).filter((i) => /email/i.test(text) ? i.channel === "Email" : /whatsapp/i.test(text) ? i.channel === "WhatsApp" : true);
+      actionAnswer = `${unreadSummary(items)} Reply ke liye WhatsApp ya Communication module mein Reply approval screen se exact message approve karein, main auto-send kabhi nahi karunga.`;
+    } else if (/(is ko reply|reply do|jawab do)/i.test(text)) {
+      actionAnswer = "Reply draft ke liye WhatsApp ya Communication module kholain, message par Reply draft banayen dabayen, exact recipient aur exact message approve karein. Bina approval send kabhi nahi hoga.";
+    }
+    const companyAnswer = knowledgeAnswer(text, mergeFacts(SEED_FACTS, loadJson<MemoryFact[]>(MEMORY_KEY, [])));
+    if (!actionAnswer && companyAnswer && /(fly aviation|company|branch|office|service|visa|umrah|flight|tour|contact|number|iata|drop-box|dropbox)/i.test(text) && !/(report|sales|employee|leads|kitni leads)/i.test(text)) {
+      actionAnswer = companyAnswer;
+    } else if (/(access|kis ko access|who has access)/i.test(text)) {
       actionAnswer = whoHasAccess(loadJson<AccessGrant[]>(ACCESS_KEY, []));
     } else if (action.kind === "open") {
       actionAnswer = `${action.module} module khol raha hoon.`;
@@ -107,7 +120,7 @@ export default function AssistantPage() {
     if (geminiOn && !actionAnswer && /(analy|kyun|why|report|summary|trend|performance|sales|employee)/i.test(text)) {
       try {
         const res = await fetch("/api/ai/analyze/", { method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ question: text, summary: buildAnalysisSummary(localRecords), model: "gemini-2.5-flash" }) });
+          body: JSON.stringify({ question: `[Language: ${detectedLang === "english" ? "English" : detectedLang === "urdu" ? "Urdu script" : "Roman Urdu"}] ${text}`, summary: buildAnalysisSummary(localRecords), model: "gemini-2.5-flash" }) });
         const body = await res.json();
         if (body.data?.ok && body.data.answer) answer = body.data.answer;
       } catch { /* honest local fallback stays */ }
@@ -164,18 +177,18 @@ export default function AssistantPage() {
   }
 
   const stateLabel: Record<VoiceState, string> = {
-    idle: "Ready. Tap the microphone or type a command.",
+    idle: "Tayyar hoon. Mic dabayein ya Roman Urdu mein likh kar poochain.",
     listening: "Listening. Bolain, main sun raha hoon.",
-    thinking: "Thinking. Checking connected sources.",
-    speaking: "Speaking. Tap Stop to interrupt.",
-    unsupported: "Voice recognition is not supported in this browser. Text commands work fully. Try Chrome for voice.",
+    thinking: "Soch raha hoon. Data check kar raha hoon, invent kuch nahi hoga.",
+    speaking: "Bol raha hoon. Rokna ho to Stop dabayein.",
+    unsupported: "Is browser mein voice recognition support nahi hai. Text mein Roman Urdu likh kar poochain, sab kaam karega. Voice ke liye Chrome try karein.",
   };
 
   return (
     <div className="space-y-6">
       <section>
         <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">AI Personal Assistant</p>
-        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Ask, do not navigate</h1>
+        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Poochain, main Roman Urdu mein perfect info dunga</h1>
         <p className="muted mt-3 max-w-3xl">
           English and Roman Urdu, voice or text, with follow-up context. Voice Agent working hai: mic, waveform, live transcription, spoken reply with stop. Answers come only from connected or entered records
           through governed tools with role and branch scoping and a full audit log. With nothing connected, the
@@ -197,9 +210,10 @@ export default function AssistantPage() {
         </button>
         <p className="mt-4 font-bold" aria-live="polite">Voice Agent: {stateLabel[voice]}</p>
         <div className="mx-auto mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-3 text-sm font-semibold">
-          <label>Language
-            <select value={lang} onChange={(e) => setLang(e.target.value)} className="surface ml-2 rounded-full px-3 py-2" aria-label="Voice language">
-              <option value="en-PK">English / Roman Urdu</option><option value="ur-PK">Urdu</option><option value="en-US">English US</option>
+          <label>Zubaan (default Roman Urdu)
+            <select value={assistantLang} aria-label="Assistant language" className="surface ml-2 rounded-full px-3 py-2"
+              onChange={(e) => { const v = e.target.value as AssistantLanguage; setAssistantLang(v); setLang(v === "urdu" ? "ur-PK" : v === "english" ? "en-US" : "en-PK"); }}>
+              <option value="roman-urdu">Roman Urdu (default)</option><option value="urdu">Urdu script</option><option value="english">English</option>
             </select></label>
           <label>Voice
             <select value={voiceName} onChange={(e) => setVoiceName(e.target.value)} className="surface ml-2 rounded-full px-3 py-2" aria-label="Speech voice">
