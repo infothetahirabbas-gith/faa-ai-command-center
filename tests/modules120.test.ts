@@ -2,7 +2,7 @@ import {describe,it,expect} from "vitest";
 import * as M from "@/lib/modules120";
 const item=(module:number,title="Task",extra:Partial<M.MItem>={}):M.MItem=>({id:Math.random().toString(),module,title,owner:"Ahmed",department:"Sales",status:"Open",value:1000,due:"2026-12-20",evidence:"REC-1",companyId:"faa",branch:"Lahore",createdAt:"2026-12-26T00:00:00Z",...extra});
 describe("Modules 26-120 acceptance",()=>{
- it("catalog covers 26-42,43-57,60-75,77-91,93-107,109-120",()=>{const n=M.CATALOG.map(c=>c[0]);for(const x of [26,42,43,57,60,75,77,91,93,107,109,120])expect(n).toContain(x);expect(M.CATALOG.length).toBeGreaterThanOrEqual(70);});
+ it("catalog covers 26-42,43-57,60-75,77-91,93-107,109-120",()=>{const n=M.CATALOG.map(c=>c[0]);for(const x of [26,42,43,57,60,75,77,91,93,107,109,120])expect(n).toContain(x);expect(M.CATALOG.length).toBe(95);});
  it("workload overload manager approval",()=>{expect(M.workload(Array.from({length:11},()=>item(26))).overloaded).toBe(true);});
  it("okr statuses",()=>{expect(M.okrProgress(9,10).status).toBe("On track");expect(M.okrProgress(6,10).status).toBe("At risk");expect(M.okrProgress(2,10).status).toBe("Behind");});
  it("attribution no double full revenue",()=>{expect(M.attributionSplit(1000,[{employee:"A",percent:100},{employee:"B",percent:100}]).valid).toBe(false);expect(M.attributionSplit(1000,[{employee:"A",percent:60},{employee:"B",percent:40}]).rows[0].amount).toBe(600);});
@@ -14,12 +14,14 @@ describe("Modules 26-120 acceptance",()=>{
  it("approval levels sensitive",()=>{expect(M.approvalLevel("salary payment").level).toBe(4);expect(M.approvalLevel("analyze report").level).toBe(1);});
  it("knowledge graph relationships",()=>{const g=M.knowledgeGraph([item(93)]);expect(g.edges.length).toBeGreaterThanOrEqual(3);});
  it("enterprise search permission source",()=>{expect(M.enterpriseSearch([item(119,"Unresolved customer issue")],"unresolved",["Sales"])).toHaveLength(1);expect(M.enterpriseSearch([item(119,"Unresolved customer issue")],"unresolved",["Finance"])).toHaveLength(0);});
- it("maturity methodology limitations",()=>{const m=M.maturity([item(120)]);expect(m.score).toBe(100);expect(m.methodology).toContain("external rating nahi");expect(M.maturity([]).level).toContain("Insufficient");});
+ it("maturity methodology limitations",()=>{const m=M.maturity([item(120)]);expect(m.score).toBe(100);expect(m.methodology).toContain("not an external rating");expect(M.maturity([]).level).toContain("Insufficient");});
  it("payroll approval",()=>{expect(M.payrollCalc(100,10,5,3,false).net).toBe(0);expect(M.payrollCalc(100,10,5,3,true).net).toBe(112);});
  it("renewals and unused licenses",()=>{expect(M.renewalAlerts([item(111,"Contract",{due:"2027-01-10"})],30,new Date("2026-12-26"))).toHaveLength(1);expect(M.unusedLicenses(10,7,1000).saving).toBe(3000);});
  it("data states zero missing failed unverified",()=>{expect(M.dataState(0)).toBe("Zero");expect(M.dataState(null)).toBe("Missing");expect(M.dataState(5,true)).toBe("Failed");expect(M.dataState(5,false,false)).toBe("Unverified");});
- it("simulation hypothetical no execute",()=>{const s=M.simulation("Vendor down",1000,-20);expect(s.hypothetical).toBe(true);expect(s.note).toContain("auto execute kabhi nahi");});
- it("privacy guards",()=>{expect(M.PRIVACY_GUARDS.join(" ")).toContain("webcam surveillance nahi");expect(M.PRIVACY_GUARDS.join(" ")).toContain("auto promotion");});
+ it("simulation hypothetical no execute",()=>{const s=M.simulation("Vendor down",1000,-20);expect(s.hypothetical).toBe(true);expect(s.note).toContain("Never auto-execute");});
+ it("privacy guards",()=>{expect(M.PRIVACY_GUARDS.join(" ")).toContain("No screenshots");expect(M.PRIVACY_GUARDS.join(" ")).toContain("auto promotion");});
  it("multi company isolation decision pending",()=>{expect(M.MULTI_COMPANY.model).toContain("companyId isolation");expect(M.MULTI_COMPANY.decision).toContain("pending");});
+ it("catalog covers every module 26 to 120 with honest status counts",()=>{const n=M.CATALOG.map(c=>c[0]);for(let x=26;x<=120;x++)expect(n).toContain(x);const c=M.statusCounts();expect(c["Fully Implemented and Tested"]+c["Partially Implemented"]+c["Blocked by Integration"]).toBe(95);expect(c["Blocked by Integration"]).toBe(6);});
+ it("catalog filter and record edit delete",()=>{expect(M.filterCatalog("risk","").some(c=>c[0]===84)).toBe(true);expect(M.filterCatalog("","Blocked by Integration")).toHaveLength(6);const rows=[item(84,"Risk")];expect(M.updateItem(rows,rows[0].id,{status:"Approved"})[0].status).toBe("Approved");expect(M.deleteItem(rows,rows[0].id)).toHaveLength(0);});
  it("audit checklist 11",()=>{expect(M.AUDIT_CHECKLIST).toHaveLength(11);});
 });
