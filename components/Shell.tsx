@@ -1,0 +1,73 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { MODULES } from "@/lib/modules";
+
+const NAV = [
+  { href: "/", label: "Executive Dashboard" },
+  { href: "/assistant/", label: "AI Personal Assistant" },
+  ...MODULES.map((m) => ({ href: `/${m.slug}/`, label: m.nav })),
+];
+
+export default function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(true);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
+      <aside className="bg-[#171a21] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
+          <Link href="/" className="flex items-center gap-3" aria-label="FAA AI Command Center home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="FAA logo" width={44} height={44} />
+            <span>
+              <span className="block text-lg font-extrabold tracking-wide">FAA</span>
+              <span className="block text-[11px] uppercase tracking-[0.18em] text-[#c9a227]">AI Command Center</span>
+            </span>
+          </Link>
+          <button className="rounded-lg border border-white/25 px-3 py-2 text-sm font-bold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
+            Menu
+          </button>
+        </div>
+        <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel, AI Business Operating System (FAA AI OS). 23 modules, Phase 1 core plus backend architecture.</p>
+        <nav aria-label="Main" className={`${open ? "block" : "hidden"} px-3 pb-5 lg:block`}>
+          {NAV.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            return (
+              <Link key={item.href} href={item.href} onClick={() => setOpen(false)}
+                className={`mb-1 block rounded-xl px-3 py-2.5 text-sm font-semibold ${active ? "bg-[#981b2b] text-white" : "text-white/80 hover:bg-white/10"}`}>
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+      <div className="min-w-0">
+        <header className="surface sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-x-0 border-t-0 px-5 py-3">
+          <div>
+            <p className="text-sm font-bold">CEO Command Center</p>
+            <p className="muted text-xs">Data freshness: Not connected. No source system is synced yet.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/search/" className="surface rounded-full px-4 py-2 text-sm font-bold">Global Search</Link>
+            <Link href="/assistant/" className="rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Ask the AI Assistant</Link>
+            <button onClick={() => setDark(!dark)} className="surface rounded-full px-4 py-2 text-sm font-bold" aria-label="Toggle dark and light theme">
+              {dark ? "Light" : "Dark"}
+            </button>
+          </div>
+        </header>
+        <main className="mx-auto max-w-[1400px] px-5 py-6">{children}</main>
+        {pathname !== "/assistant/" ? (
+          <Link href="/assistant/" aria-label="Open AI Personal Assistant" className="fixed bottom-5 right-5 z-20 rounded-full bg-[#981b2b] px-5 py-3 text-sm font-extrabold text-white shadow-xl">Ask AI</Link>
+        ) : null}
+        <footer className="muted px-5 pb-8 text-xs">
+          FAA AI Command Center, 23 modules. Internal system: no customer, employee or finance data is published here. Authentication and integrations are pending owner credentials and are labelled as such.
+        </footer>
+      </div>
+    </div>
+  );
+}

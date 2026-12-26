@@ -1,0 +1,97 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { KpiCard, EmptyState, Freshness } from "@/components/ui";
+import { MODULES } from "@/lib/modules";
+
+const KPIS = [
+  "Total leads", "Qualified leads", "Bookings", "Revenue", "Collected", "Receivables",
+  "Gross profit", "Net profit", "Ad spend", "Cost per lead", "ROAS", "Conversion rate",
+  "WhatsApp unanswered", "Calls connected", "Follow-ups due", "SLA breaches",
+];
+const FILTERS: { label: string; options: string[] }[] = [
+  { label: "Date range", options: ["Today", "Yesterday", "This week", "This month", "Last month", "Custom range"] },
+  { label: "Branch", options: ["All branches (pending configuration)"] },
+  { label: "Department", options: ["All departments", "Marketing", "Sales", "Calling", "Operations", "Finance", "HR"] },
+  { label: "Employee", options: ["All employees (pending records)"] },
+  { label: "Service", options: ["All services", "Flights", "Visa", "Umrah", "Tours", "Hotels", "Insurance"] },
+  { label: "Source", options: ["All sources", "Meta", "Google", "WhatsApp", "Calling", "Walk-in", "Referral"] },
+  { label: "Campaign", options: ["All campaigns (pending connection)"] },
+  { label: "Status", options: ["All statuses", "New", "Qualified", "Booked", "Lost", "Completed"] },
+];
+
+export default function Dashboard() {
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [applied, setApplied] = useState("");
+  return (
+    <div className="space-y-8">
+      <section className="fade-up">
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</p>
+        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">FAA AI Command Center</h1>
+        <p className="muted mt-3 max-w-3xl">
+          The CEO view of Fly Aviation Travel. Ask the AI Personal Assistant instead of opening ten dashboards.
+          Every number here will come from connected records through one governed KPI layer. Until sources connect,
+          cards read Data unavailable rather than showing invented figures.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Freshness text="Not connected. No sync has run yet." />
+          <Link href="/assistant/" className="rounded-full bg-[#981b2b] px-5 py-2 text-sm font-bold text-white">Ask: Aaj ki overall report do</Link>
+          <Link href="/settings/" className="surface rounded-full px-5 py-2 text-sm font-bold">Connection checklist</Link>
+        </div>
+      </section>
+
+      <section aria-label="Global filters" className="surface rounded-2xl p-5">
+        <h2 className="font-extrabold">Global filters</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {FILTERS.map((f) => (
+            <label key={f.label} className="text-sm font-semibold">
+              {f.label}
+              <select
+                className="surface mt-1 w-full rounded-xl px-3 py-2.5"
+                value={filters[f.label] ?? f.options[0]}
+                onChange={(e) => setFilters({ ...filters, [f.label]: e.target.value })}
+              >
+                {f.options.map((o) => <option key={o}>{o}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button onClick={() => setApplied(`Filters applied: ${FILTERS.map((f) => `${f.label} = ${filters[f.label] ?? f.options[0]}`).join(", ")}. Results stay Data unavailable until sources connect.`)}
+            className="rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white">Apply filters</button>
+          <button onClick={() => { setFilters({}); setApplied("Filters cleared."); }}
+            className="surface rounded-full px-5 py-2.5 text-sm font-bold">Clear</button>
+        </div>
+        {applied ? <p className="mt-3 rounded-xl border border-dashed p-3 text-sm font-semibold" role="status">{applied}</p> : null}
+        <p className="muted mt-3 text-xs">Filters are wired to the governed KPI layer. Branch and employee options populate from owner configuration once the database connects.</p>
+      </section>
+
+      <section aria-label="Key performance indicators">
+        <h2 className="mb-4 text-xl font-extrabold">Company KPIs</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {KPIS.map((k) => <KpiCard key={k} label={k} />)}
+        </div>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <EmptyState title="Department comparison" body="Department performance compares here once marketing, sales, calling, operations and finance records connect. No illustrative figures are shown as performance." href="/reports/" cta="Open Reports and Analytics" />
+        <EmptyState title="Lead to booking funnel" body="Generated, qualified, handed over and booked stages calculate from real lead records through the shared KPI layer. Connect lead sources to populate the funnel." href="/leads/" cta="Open Lead Management" />
+        <EmptyState title="Alerts and priority tasks" body="Unanswered WhatsApp conversations, stale leads, follow-ups due and SLA risk appear here from real records. Nothing is invented to fill this panel." href="/notifications/" cta="Open Notifications" />
+        <EmptyState title="Live activity" body="A traceable activity stream with audit entries appears here once source systems and the database connect." href="/settings/" cta="See what must be provided" />
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-extrabold">All 23 modules</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MODULES.map((m) => (
+            <Link key={m.slug} href={`/${m.slug}/`} className="surface fade-up rounded-2xl p-5">
+              <h3 className="font-extrabold">{m.nav}</h3>
+              <p className="muted mt-2 text-sm">{m.purpose}</p>
+              <p className="mt-3 text-xs font-bold text-[#981b2b]">Not connected. Open module</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
