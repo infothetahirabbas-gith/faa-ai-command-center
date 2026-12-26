@@ -263,3 +263,45 @@ export function validateAccountInput(input: {
   if (dup) errors.email = "Ye email ya username pehle se maujood hai";
   return errors;
 }
+
+// First-run Super Admin setup (owner order 26 Dec 2026 18:55 PKT).
+// No account exists -> setup. Create -> hashed, session, gate ON.
+// Logout -> internal pages redirect /login/. Browser-local until DB/auth.
+export const needsSuperAdminSetup = (accounts: Account[]) => accounts.length === 0;
+export function gateDecision(input: { pathname: string; accounts: Account[]; gate: boolean; sessionValid: boolean }): "setup" | "login" | "allow" {
+  const isLogin = input.pathname === "/login/" || input.pathname === "/login";
+  if (needsSuperAdminSetup(input.accounts)) return isLogin ? "allow" : "setup";
+  if (input.gate && !input.sessionValid && !isLogin) return "login";
+  return "allow";
+}
+export function validateSuperAdminSetup(input: { fullName: string; email: string; username: string; password: string; confirm: string }, existing: Account[]) {
+  const errors = validateAccountInput({ ...input, role: "Super Admin" }, existing);
+  if (existing.length) errors.email = "Super Admin pehle se bana hai, login karein";
+  if (input.password !== input.confirm) errors.password = "Password aur confirm password match nahi karte";
+  const strength = passwordStrength(input.password);
+  if (strength.label === "Weak") errors.password = `Strong password rakhein: ${strength.problems.join(", ")}`;
+  return errors;
+}
+export async function buildSuperAdminAccount(input: { fullName: string; email: string; username: string; password: string }) {
+  const { hash, salt } = await hashPassword(input.password);
+  const { codes, hashes } = await generateBackupCodes(8);
+  const account: Account = {
+    id: uid(), fullName: input.fullName.trim(), employeeId: "SA-001", email: input.email.trim(),
+    username: input.username.trim(), department: "Management", designation: "Super Admin",
+    role: "Super Admin", manager: "", status: "active", requireMfa: false, requireFace: false,
+    forcePasswordChange: false, passwordHash: hash, passwordSalt: salt, passwordHistory: [],
+    failedAttempts: 0, lockedUntil: null, totpSecret: null, backupCodeHashes: hashes,
+    faceEnrolled: false, faceTemplateHash: null, faceConsentAt: null,
+    inviteTokenHash: null, inviteExpiresAt: null, resetTokenHash: null, resetExpiresAt: null,
+    createdAt: new Date().toISOString(), lastLoginAt: new Date().toISOString(),
+  };
+  return { account, recoveryCodes: codes };
+}
+export const newSession = (accountId: string, remember = true): Session => ({
+  id: uid(), accountId, device: "This device", browser: "Browser",
+  createdAt: new Date().toISOString(), lastActivityAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + (remember ? 30 : 1) * 86400000).toISOString(),
+  rememberDevice: remember, revoked: false, suspicious: false,
+});
+export const sessionValid = (sessions: Session[], currentId: string | null, now = new Date()) =>
+  sessions.some((s) => s.id === currentId && !s.revoked && new Date(s.expiresAt) > now);

@@ -1,5 +1,8 @@
 # Development Status
 
+## Employee Performance + Super Admin Setup + Settings Last, 26 Dec 2026 (v1.1.0)
+Performance Intelligence live: /performance/ /closing-reports/ /awards/ /my-performance/, daily sign-off, AI verification evidence-based, coach, dept KPI scoring, awards Month/3/6/Year provisional manager approval, appeals, notifications, agents, scheduling. First-run Super Admin setup: no account redirects to /login/?setup=super-admin, Tahir creates own login, hashed, recovery codes once, protection auto ON, logout redirects login, lockout, recovery, change password, employee accounts after. Settings last in sidebar, mobile More, header Profile, homepage last card. Tests 155/155. Honest score 76 to 78/100, remaining credentials/infrastructure. See docs/PERFORMANCE_INTELLIGENCE.md.
+
 ## Module 28 Auth/Face/Zero-Trust + score pass, 26 Dec 2026 (v1.0.0)
 Premium /login/, /accounts/ admin creation/invite/suspend/MFA/face enroll,
 /login-security/ dashboard, salted PBKDF2 password vault, TOTP MFA, hashed

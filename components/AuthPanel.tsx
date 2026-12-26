@@ -7,6 +7,7 @@ import {
   hashPassword, isLocked, makeExpiringToken, passkeyAvailable, passwordStrength,
   registerFailure, sha256Hex, suspiciousSignals, throttleDelayMs, tokenExpired,
   totpUri, uid, validateAccountInput, verifyPassword, verifyTotp,
+  buildSuperAdminAccount, newSession, validateSuperAdminSetup,
   type Account, type AuthEvent, type AuthRole, type Session,
 } from "@/lib/auth28";
 import { loadJson, saveJson } from "@/lib/local";
@@ -59,6 +60,24 @@ export function LoginPanel() {
   const [newPassword, setNewPassword] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [cameraOn, setCameraOn] = useState(false);
+  const [setup, setSetup] = useState({ fullName: "", email: "", username: "", password: "", confirm: "" });
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  async function createSuperAdmin() {
+    const errors = validateSuperAdminSetup(setup, store.accounts);
+    if (Object.keys(errors).length) { setMessage(Object.values(errors).join(". ")); return; }
+    setBusy(true);
+    const { account, recoveryCodes: codes } = await buildSuperAdminAccount(setup);
+    const session = newSession(account.id, true);
+    store.saveAccounts([account]); store.saveSessions([session]);
+    saveJson(CURRENT_SESSION_KEY, session.id); store.saveGate(true);
+    store.log("super_admin_created", account.id, "First-run Super Admin setup, password protection ON", "critical");
+    setRecoveryCodes(codes); setBusy(false);
+    setMessage("Super Admin login ban gaya, password protection ON ho gayi hai. Neeche recovery codes sirf aik bar dikhenge, copy ya download karke mehfooz rakhein. Phir Dashboard kholein. Logout ke baad har internal page login mangega.");
+  }
+  function downloadCodes() {
+    const blob = new Blob([`FAA AI Command Center recovery codes\n${recoveryCodes.join("\n")}\nMehfooz rakhein, kisi ko na dein.`], { type: "text/plain" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "faa-recovery-codes.txt"; a.click();
+  }
 
   const findAccount = () => store.accounts.find((a) =>
     a.email.toLowerCase() === identifier.trim().toLowerCase() ||
@@ -156,9 +175,31 @@ export function LoginPanel() {
         <h1 className="mt-2 text-3xl font-extrabold">FAA Secure Login</h1>
         <p className="muted mt-2 text-sm">Fly Aviation Travel, AI Command Center. Har employee ka apna account. Accounts abhi browser-local vault mein hain jab tak database aur auth server connect na hon. Password kabhi plain text mein save nahi hota.</p>
         {store.accounts.length === 0 ? (
-          <p className="mt-4 rounded-2xl bg-[#171a21] p-4 text-sm font-bold text-white">
-            Abhi koi account nahi bana. Pehle <a className="underline" href="/accounts/">Accounts page</a> par CEO / Super Admin account banayein, phir yahan login karein. Public registration band hai.
-          </p>) : null}
+          <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#981b2b] p-4">
+            <h2 className="text-xl font-extrabold">Create Super Admin Login</h2>
+            <p className="text-sm font-bold">Assalam o Alaikum Tahir, aap Super Admin hain. Sirf aik bar apna login banayein: naam, email, username aur strong password. Password chat mein kabhi na bhejein, yahin likhein. Banate hi password protection ON ho jayegi, phir har bar login hoga. Ye login abhi is browser mein mehfooz hash ke sath save hoga, server database connect hone par company-wide hoga.</p>
+            {([["fullName","Apna naam"],["email","Email"],["username","Username"]] as const).map(([k,label])=>(
+              <label key={k} className="block text-sm font-bold">{label}<input className={inputCls} value={setup[k]} onChange={(e)=>setSetup({...setup,[k]:e.target.value})} autoComplete={k==="email"?"email":"username"} /></label>))}
+            <label className="block text-sm font-bold">Strong password
+              <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={setup.password} onChange={(e)=>setSetup({...setup,password:e.target.value})} autoComplete="new-password" />
+              <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span>
+              <span className="muted text-xs">Strength: {passwordStrength(setup.password).label}. {passwordStrength(setup.password).problems.join(", ")}</span></label>
+            <label className="block text-sm font-bold">Password dobara likhein (confirm)
+              <input className={inputCls} type={showPw?"text":"password"} value={setup.confirm} onChange={(e)=>setSetup({...setup,confirm:e.target.value})} autoComplete="new-password" /></label>
+            <button className={btnCls} disabled={busy} onClick={createSuperAdmin}>{busy?"Login ban raha hai...":"Create Super Admin Login aur Protection ON karein"}</button>
+          </div>) : null}
+        {recoveryCodes.length ? (
+          <div className="mt-4 space-y-3 rounded-2xl bg-[#171a21] p-4 text-white">
+            <h2 className="text-lg font-extrabold">Recovery codes, sirf aik bar</h2>
+            <p className="text-sm font-bold">Warning: ye codes dobara nahi dikhenge. Copy ya download karke mehfooz jagah rakhein, kisi ko na dein. Password bhool jayein to ye kaam ayenge.</p>
+            <p className="break-all font-mono text-sm">{recoveryCodes.join("  ")}</p>
+            <div className="flex flex-wrap gap-2">
+              <button className={ghostCls} onClick={()=>{navigator.clipboard?.writeText(recoveryCodes.join("\n"));setMessage("Recovery codes copy ho gaye.");}}>Copy codes</button>
+              <button className={ghostCls} onClick={downloadCodes}>Download codes</button>
+              <a className={btnCls} href="/">Dashboard kholein</a>
+              <a className={ghostCls} href="/accounts/">Employee accounts banayein</a>
+            </div>
+          </div>) : null}
         <div className="mt-5 space-y-4">
           <label className="block text-sm font-bold">Company email ya username
             <input className={inputCls} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" /></label>
@@ -295,7 +336,7 @@ export function AccountsPanel() {
 
       <div className="surface rounded-3xl border-2 border-[#981b2b] p-5">
         <h2 className="text-xl font-extrabold">Password protection (auth gate)</h2>
-        <p className="muted mt-1 text-sm">Default OFF hai taake aap lock out na hon. Pehle CEO account banayein, login test karein, phir ON karein. ON hone par internal pages login par redirect honge is browser mein. Server-side enforcement database/auth credentials ke baad.</p>
+        <p className="muted mt-1 text-sm">Super Admin setup karte hi ye khud ON ho jati hai. Logout ke baad internal pages login mangenge. ON hone par internal pages login par redirect honge is browser mein. Server-side enforcement database/auth credentials ke baad.</p>
         <p className="mt-2 font-extrabold">Status: {store.gate ? "ON, login lazmi hai" : "OFF"}</p>
         <button className={`${btnCls} mt-3`} disabled={!store.gate && !store.accounts.some((a) => a.status === "active" && (a.role === "CEO" || a.role === "Super Admin"))}
           onClick={() => { store.saveGate(!store.gate);
@@ -361,6 +402,7 @@ export function AccountsPanel() {
                 <button className={ghostCls} onClick={() => {
                   store.saveSessions(store.sessions.map((s) => s.accountId === a.id ? { ...s, revoked: true } : s));
                   store.log("sessions_revoked", a.id, a.fullName, "warning"); }}>Revoke sessions</button>
+                <button className={ghostCls} onClick={async () => { const st=passwordStrength(form.password); if(st.label==="Weak"){setMessage(`Naya password upar Password field mein strong likhein: ${st.problems.join(", ")}`);return;} const {hash,salt}=await hashPassword(form.password); patch(a.id,{passwordHash:hash,passwordSalt:salt,passwordHistory:[a.passwordHash,...a.passwordHistory].slice(0,5),forcePasswordChange:false,failedAttempts:0,lockedUntil:null},"password_changed",a.fullName); setMessage(`${a.fullName} ka password change ho gaya.`); }}>Change password (upar field se)</button>
                 <button className={ghostCls} onClick={() => setupMfa(a)}>MFA setup</button>
                 <button className={ghostCls} onClick={() => enrollFace(a)}>Face enroll</button>
                 {a.faceEnrolled ? <button className={ghostCls} onClick={() =>

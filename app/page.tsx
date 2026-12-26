@@ -36,7 +36,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <section className="fade-up rounded-3xl border-2 border-[#981b2b] p-6" aria-label="New all in one system">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v1.0 Module 28 Secure Login, Face, MFA, Zero-Trust, har button working</span>
+          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v1.1 Employee Performance, Daily Closing, AI Verification, Awards</span>
           <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Updated 26 Dec 2026</span>
           <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</span>
         </div>
@@ -64,6 +64,11 @@ export default function Dashboard() {
             ["Employee Accounts", "CEO account, invite, suspend, MFA, face enroll", "/accounts/"],
             ["Login Security", "Failed logins, sessions, devices, incidents", "/login-security/"],
             ["Password Protection", "Auth gate ON/OFF, pehle CEO account banayein", "/accounts/"],
+            ["CEO Performance Dashboard", "Closing reports, verification, rankings, drill-down", "/performance/"],
+            ["End My Workday", "Daily closing report CEO ko submit karein", "/closing-reports/"],
+            ["Awards Center", "Month, 3 Months, 6 Months, Employee of the Year", "/awards/"],
+            ["My Performance", "Apna score, strengths, weaknesses, AI coach", "/my-performance/"],
+            ["Settings", "Password protection, Super Admin, accounts, MFA, sessions, integrations, expand, backup", "/settings/"],
           ].map(([title, body, href]) => (
             <a key={title} href={href} className="surface rounded-2xl p-4 transition hover:border-[#981b2b]">
               <span className="block font-extrabold text-[#981b2b]">{title}</span>

@@ -448,3 +448,22 @@ model WebhookEndpoint { id String @id @default(cuid()) url String events String[
 model DataQualityIssue { id String @id @default(cuid()) type String severity String entity String entityId String status String @default("open") ownerId String? createdAt DateTime @default(now()) resolvedAt DateTime? @@index([status,severity]) }
 model EmergencyCase { id String @id @default(cuid()) title String severity String status String @default("open") assigneeId String? escalatedTo String? createdAt DateTime @default(now()) resolvedAt DateTime? }
 model ComplianceRecord { id String @id @default(cuid()) type String jurisdiction String? subjectId String? status String expiresAt DateTime? createdAt DateTime @default(now()) }
+
+// Employee Performance Intelligence v1.1. Schema ready, DB pending DATABASE_URL.
+model Shift { id String @id @default(cuid()) name String startTime String endTime String timezone String @default("Asia/Karachi") }
+model AttendanceRecord { id String @id @default(cuid()) employeeId String date DateTime status String approvedLeave Boolean @default(false) @@index([employeeId,date]) }
+model TaskEvidence { id String @id @default(cuid()) taskId String? recordId String? employeeId String type String reference String createdAt DateTime @default(now()) @@index([employeeId]) }
+model DailyClosingReport { id String @id @default(cuid()) employeeId String department String managerId String? date DateTime shift String assigned Int completed Int partial Int notCompleted Int payload Json critical Boolean @default(false) submittedAt DateTime @default(now()) @@index([employeeId,date]) @@index([department,date]) }
+model DailyWorkItem { id String @id @default(cuid()) reportId String title String claimedCount Int evidenceRefs String[] @default([]) }
+model AiVerificationRecord { id String @id @default(cuid()) workItemId String status String confidence Int reason String evidenceRefs String[] @default([]) flags String[] @default([]) verifiedAt DateTime @default(now()) }
+model PerformanceKpi { id String @id @default(cuid()) department String name String weight Int target Float? @@unique([department,name]) }
+model PerformanceScore { id String @id @default(cuid()) employeeId String period String score Float breakdown Json createdAt DateTime @default(now()) @@index([employeeId,period]) }
+model WeeklyPerformanceReport { id String @id @default(cuid()) employeeId String weekStart DateTime score Float payload Json }
+model MonthlyPerformanceReport { id String @id @default(cuid()) employeeId String month String score Float payload Json }
+model ImprovementPlan { id String @id @default(cuid()) employeeId String actions Json status String @default("open") }
+model EmployeeAppeal { id String @id @default(cuid()) employeeId String subject String originalDecision String appeal String evidence String? status String @default("Open") resolution String? createdAt DateTime @default(now()) }
+model DepartmentRanking { id String @id @default(cuid()) department String period String employeeId String score Float }
+model AwardPeriod { id String @id @default(cuid()) kind String label String start DateTime end DateTime }
+model AwardCandidate { id String @id @default(cuid()) periodId String employeeId String department String score Float explanation String }
+model AwardWinner { id String @id @default(cuid()) periodId String employeeId String department String? score Float approvedBy String? approvedAt DateTime? @@unique([periodId,department]) }
+model ManagerReview { id String @id @default(cuid()) reportId String managerId String decision String feedback String? createdAt DateTime @default(now()) }

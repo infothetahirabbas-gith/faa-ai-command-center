@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 describe("visible new system", () => {
-  it("homepage shows v1.0 quick actions in HTML source", () => {
+  it("homepage shows v1.1 quick actions in HTML source", () => {
     const page = readFileSync("app/page.tsx", "utf8");
-    for (const marker of ["NEW v1.0 Module 28 Secure Login", "Secure Login", "Employee Accounts", "Login Security", "Voice Agent (Urdu)", "Connect WhatsApp + Unread", "Email Unread", "Add Employee / GM / Super Admin", "Give Access by Email / WhatsApp", "Expand System", "Company Memory, dono sites", "AI Analysis (Google AI Studio)"]) {
+    for (const marker of ["NEW v1.1 Employee Performance", "Secure Login", "Employee Accounts", "Login Security", "Voice Agent (Urdu)", "Connect WhatsApp + Unread", "Email Unread", "Add Employee / GM / Super Admin", "Give Access by Email / WhatsApp", "Expand System", "Company Memory, dono sites", "AI Analysis (Google AI Studio)", "CEO Performance Dashboard", "End My Workday", "Awards Center", "My Performance"]) {
       expect(page).toContain(marker);
     }
     expect(page).not.toContain("—");
