@@ -27,21 +27,35 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   useEffect(() => {
-    try {
-      const accounts = loadJson<unknown[]>("faa-accounts-v1", []);
-      const gate = loadJson<boolean>("faa-auth-gate-v1", false);
-      const currentId = loadJson<string | null>("faa-current-session-v1", null);
-      const sessions = loadJson<{ id: string; revoked: boolean; expiresAt: string }[]>("faa-sessions-v1", []);
-      const valid = sessions.some((s) => s.id === currentId && !s.revoked && new Date(s.expiresAt) > new Date());
-      setLoggedIn(valid);
-      const isLogin = pathname === "/tahir/" || pathname === "/tahir" || pathname === "/login/" || pathname === "/login";
-      // Tahir rule: login se pehle sirf login screen, baqi kuch nazar nahi.
-      if (accounts.length === 0 && !isLogin) { window.location.href = "/tahir/"; return; }
-      if (!valid && !isLogin) { window.location.href = "/tahir/"; return; }
-      setAuthChecked(true);
-    } catch { setAuthChecked(true); }
+    let cancelled = false;
+    (async () => {
+      try {
+        const accounts = loadJson<unknown[]>("faa-accounts-v1", []);
+        const currentId = loadJson<string | null>("faa-current-session-v1", null);
+        const sessions = loadJson<{ id: string; revoked: boolean; expiresAt: string }[]>("faa-sessions-v1", []);
+        const localValid = sessions.some((s) => s.id === currentId && !s.revoked && new Date(s.expiresAt) > new Date());
+        let serverValid = false;
+        if (!localValid) {
+          try {
+            const res = await fetch("/api/auth", { cache: "no-store" });
+            const body = await res.json().catch(() => null) as
+              { data?: { authenticated?: boolean } } | null;
+            serverValid = Boolean(body?.data?.authenticated);
+          } catch { serverValid = false; }
+        }
+        if (cancelled) return;
+        const valid = localValid || serverValid;
+        setLoggedIn(valid);
+        const isLogin = pathname === "/tahir/" || pathname === "/tahir" || pathname === "/login/" || pathname === "/login";
+        // Tahir rule: login se pehle sirf login screen, baqi kuch nazar nahi.
+        if (!valid && !isLogin) { window.location.href = "/tahir/"; return; }
+        setAuthChecked(true);
+      } catch { if (!cancelled) setAuthChecked(true); }
+    })();
+    return () => { cancelled = true; };
   }, [pathname]);
-  function logout() {
+  async function logout() {
+    try { await fetch("/api/auth", { method: "DELETE" }); } catch {}
     try {
       const currentId = loadJson<string | null>("faa-current-session-v1", null);
       const sessions = loadJson<{ id: string; revoked: boolean }[]>("faa-sessions-v1", []);

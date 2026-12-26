@@ -57,6 +57,29 @@ export function LoginPanel() {
 
   async function login() {
     setBusy(true); setMessage("");
+    // Central server auth first when Neon + AUTH_SECRET are configured.
+    // First server login creates the Super Admin in PostgreSQL. If server
+    // auth is not configured yet, the existing browser-local vault is used.
+    try {
+      const res = await fetch("/api/auth", { method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identifier, password }) });
+      const body = await res.json().catch(() => null) as
+        { ok?: boolean; configured?: boolean; created?: boolean; error?: string;
+          user?: { fullName?: string } } | null;
+      if (body?.configured) {
+        if (!res.ok || !body.ok) {
+          setMessage(body.error ?? LOGIN_ERROR); setBusy(false); return;
+        }
+        store.saveGate(true);
+        setMessage(body.created
+          ? "Welcome. Your central Super Admin account is ready. Opening your dashboard."
+          : `Welcome ${body.user?.fullName ?? ""}, login successful. Opening your dashboard.`);
+        setBusy(false);
+        setTimeout(() => { window.location.href = "/"; }, 900);
+        return;
+      }
+    } catch { /* fall through to local vault */ }
     // Fresh read at click time so first-login detection is never stale.
     const accounts = loadJson<Account[]>(ACCOUNTS_KEY, []);
     if (accounts.length === 0) {
