@@ -287,7 +287,7 @@ export function AccountsPanel() {
           ? <p className="muted mt-2 text-xs">ON karne ke liye pehle active CEO ya Super Admin account zaroori hai.</p> : null}
       </div>
 
-      <form className="surface grid gap-4 rounded-3xl p-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+      <form className="surface grid gap-4 rounded-3xl p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create(false); }}>
         <h2 className="text-xl font-extrabold sm:col-span-2">Naya employee account</h2>
         {([["fullName", "Full name"], ["employeeId", "Employee ID"], ["email", "Company email"],
           ["username", "Username"], ["designation", "Designation"], ["manager", "Reporting manager"]] as const).map(([k, label]) => (
@@ -311,8 +311,8 @@ export function AccountsPanel() {
             onChange={(e) => set("requireFace", e.target.checked)} /> Face verification lazmi (provider ke baad)</label>
         </div>
         <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <button className={btnCls} onClick={() => create(false)}>Create account</button>
-          <button className={ghostCls} onClick={() => create(true)}>Create invite link (72 hours)</button>
+          <button type="submit" className={btnCls}>Create account</button>
+          <button type="button" className={ghostCls} onClick={() => create(true)}>Create invite link (72 hours)</button>
         </div>
         {inviteLink ? <p className="break-all text-sm font-bold sm:col-span-2">Invite link: {inviteLink}</p> : null}
         {message ? <p role="status" className="rounded-2xl bg-[#171a21] p-4 text-sm font-bold text-white sm:col-span-2">{message}</p> : null}

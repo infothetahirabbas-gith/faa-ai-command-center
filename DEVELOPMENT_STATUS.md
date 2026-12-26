@@ -169,3 +169,11 @@ ai-service (not deployed on Vercel). Tests 127/127.
 - Inventory 120 modules: Fully 88, Partially 26, Blocked 6. Verified completion 73.3 percent.
 - Event engine dedupe/order/retry/dead-letter, safe idempotent retry, rate limiting, 15 governed agents registry.
 - Report: docs/ULTIMATE_MASTER_AUDIT_REPORT.md. Honest score 82/100, not production ready for company-wide multi-user use until database, server auth and integrations connect.
+
+
+## Voice agent fix + functional audit (2026-12-26)
+- Root cause: recognition locale en-PK unsupported in Chrome and every error collapsed to unsupported. Now Urdu default ur-PK recognition and Urdu voice reply, Roman Urdu and Urdu script commands understood, English toggle secondary, language error retries en-US.
+- Mic permission preflight with English recovery guidance, specific errors (permission, no speech, no microphone, network), prominent Tap and speak mic, listening animation, live transcript, chunked spoken answer, Stop voice, Test speaker.
+- WhatsApp style voice note: hold to record, waveform and timer, slide left or Cancel button, release to send, voice note playback bubble, assistant Play voice reply with 1x/1.5x/2x speed.
+- Functional audit: 32 page routes and 21 module routes live HTTP 200, Data unavailable 0, em dash 0; 145 buttons scanned, dead buttons 0 after scan, hash links 0; account form Enter key fixed to create account.
+- Tests 201/201, typecheck and production build pass. Voice commit 80f818dd live bundle markers verified. Score remains honest 88/100.
