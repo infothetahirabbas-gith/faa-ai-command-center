@@ -8,28 +8,41 @@ import {
   createEmployeeRecord, globalSearch, loadJson, migrateDrafts, removeRecords, saveJson, type LocalRecord,
 } from "@/lib/local";
 import { DEFAULT_ASSISTANT_LANGUAGE, detectAssistantLanguage, parseVoiceCommand, type AssistantLanguage } from "@/lib/voice";
+import { chunkSpeech, classifyVoiceError, mergeTranscript, pickVoice, recognitionLangFor, synthesisLangFor, voiceErrorGuidance, type VoiceErrorKind } from "@/lib/voice-engine";
 import { ACCESS_KEY, whoHasAccess, type AccessGrant } from "@/lib/access";
 import { MEMORY_KEY, SEED_FACTS, knowledgeAnswer, mergeFacts, type MemoryFact } from "@/lib/knowledge";
 import { inboxItems, unreadSummary } from "@/lib/inbox";
 
-type Turn = { role: "ceo" | "assistant"; text: string; intent?: Intent };
-type VoiceState = "idle" | "listening" | "thinking" | "speaking" | "unsupported";
+type Turn = { role: "ceo" | "assistant"; text: string; intent?: Intent; audioUrl?: string; durationSec?: number };
+type VoiceState = "idle" | "listening" | "thinking" | "speaking" | "error" | "unsupported";
 
 export default function AssistantPage() {
   const [turns, setTurns] = useState<Turn[]>([
-    { role: "assistant", text: "Assalam o alaikum Tahir bhai. Main FAA AI Personal Assistant hoon, hamesha Roman Urdu mein baat karunga jab tak aap English na select karein. Voice ya text se poochain. Main sirf entered ya connected data se perfect info dunga, number, naam ya date kabhi invent nahi karunga. Data missing hoga to saaf bataunga kya missing hai aur data kaise aayega." },
+    { role: "assistant", text: "Assalam o alaikum Tahir bhai. Main AVADA Personal Assistant hoon, hamesha Roman Urdu mein baat karunga jab tak aap English na select karein. Voice ya text se poochain. Main sirf entered ya connected data se perfect info dunga, number, naam ya date kabhi invent nahi karunga. Data missing hoga to saaf bataunga kya missing hai aur data kaise aayega." },
   ]);
   const [input, setInput] = useState("");
   const [voice, setVoice] = useState<VoiceState>("idle");
   const [transcript, setTranscript] = useState("");
   const [supported, setSupported] = useState<boolean | null>(null);
-  const [lang, setLang] = useState("en-PK");
+  const [errorKind, setErrorKind] = useState<VoiceErrorKind | null>(null);
   const [assistantLang, setAssistantLang] = useState<AssistantLanguage>(DEFAULT_ASSISTANT_LANGUAGE);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceName, setVoiceName] = useState("");
   const [speed, setSpeed] = useState(1);
   const [geminiOn, setGeminiOn] = useState(true);
-  const recognitionRef = useRef<unknown>(null);
+  const recognitionRef = useRef<{ stop: () => void; abort?: () => void } | null>(null);
+  const askedRef = useRef("");
+  const transcriptRef = useRef("");
+  const resumeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordSec, setRecordSec] = useState(0);
+  const [cancelArmed, setCancelArmed] = useState(false);
+  const [replySpeed, setReplySpeed] = useState(1);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const holdStartXRef = useRef(0);
+  const pendingAudioRef = useRef<{ url: string; durationSec: number } | null>(null);
   const lastIntentRef = useRef<Intent | null>(null);
 
   useEffect(() => {
@@ -42,19 +55,44 @@ export default function AssistantPage() {
   }, []);
 
   function speak(text: string) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang; utter.rate = speed;
-    const chosen = voices.find((v) => v.name === voiceName);
-    if (chosen) utter.voice = chosen;
-    utter.onstart = () => setVoice("speaking");
-    utter.onend = () => setVoice("idle");
-    window.speechSynthesis.speak(utter);
+    if (!("speechSynthesis" in window)) { setVoice("idle"); return; }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    if (resumeTimerRef.current) clearInterval(resumeTimerRef.current);
+    const chunks = chunkSpeech(text);
+    if (!chunks.length) { setVoice("idle"); return; }
+    const langCode = synthesisLangFor(assistantLang);
+    const freshVoices = synth.getVoices();
+    if (freshVoices.length) setVoices(freshVoices);
+    let index = 0;
+    const speakNext = () => {
+      if (index >= chunks.length) {
+        if (resumeTimerRef.current) clearInterval(resumeTimerRef.current);
+        setVoice("idle");
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(chunks[index]);
+      utter.lang = langCode; utter.rate = speed * replySpeed;
+      const chosen = pickVoice(freshVoices, langCode, voiceName);
+      if (chosen) utter.voice = chosen;
+      utter.onstart = () => setVoice("speaking");
+      utter.onend = () => { index += 1; speakNext(); };
+      utter.onerror = () => { index += 1; speakNext(); };
+      synth.speak(utter);
+    };
+    // Chrome pauses long synthesis; a gentle resume keeps it speaking.
+    resumeTimerRef.current = setInterval(() => { if (synth.speaking && synth.paused) synth.resume(); }, 4000);
+    speakNext();
   }
   function stopSpeaking() {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (resumeTimerRef.current) clearInterval(resumeTimerRef.current);
     setVoice("idle");
+  }
+  function testSpeaker() {
+    speak(assistantLang === "english"
+      ? "AVADA voice is working. Tap the microphone and speak."
+      : "AVADA voice chal rahi hai. Mic dabayein aur bolain.");
   }
 
   async function ask(raw: string) {
@@ -132,56 +170,154 @@ export default function AssistantPage() {
       const body = await res.json();
       if (body?.data?.answer && !localAnswer) answer = body.data.answer;
     } catch { /* local governed answer above remains valid */ }
-    setTurns((t) => [...t, { role: "ceo", text }, { role: "assistant", text: answer, intent }]);
+    const audio = pendingAudioRef.current; pendingAudioRef.current = null;
+    setTurns((t) => [...t, { role: "ceo", text, audioUrl: audio?.url, durationSec: audio?.durationSec }, { role: "assistant", text: answer, intent }]);
     setInput("");
     setTranscript("");
     speak(answer);
-    if (!("speechSynthesis" in window)) setVoice("idle");
   }
 
-  function toggleMic() {
+  async function toggleMic() {
     if (voice === "listening") {
-      (recognitionRef.current as { stop?: () => void } | null)?.stop?.();
+      recognitionRef.current?.stop();
       setVoice("idle");
+      return;
+    }
+    if (voice === "speaking") stopSpeaking();
+    setErrorKind(null);
+    if (!window.isSecureContext) {
+      setErrorKind("unsupported"); setVoice("error");
       return;
     }
     const w = window as unknown as Record<string, unknown>;
     const Ctor = (w.SpeechRecognition || w.webkitSpeechRecognition) as (new () => Record<string, unknown>) | undefined;
     if (!Ctor) {
-      setVoice("unsupported");
+      setErrorKind("unsupported"); setVoice("unsupported");
       return;
     }
-    const rec = new Ctor() as {
-      lang: string; interimResults: boolean; continuous: boolean;
+    // Ask for the microphone first so a blocked permission gives clear
+    // guidance instead of a silent recognition failure.
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+    } catch {
+      setErrorKind("permission-denied"); setVoice("error");
+      return;
+    }
+    startRecognition(Ctor, recognitionLangFor(assistantLang), false);
+  }
+
+  function startRecognition(Ctor: new () => Record<string, unknown>, langCode: string, retried: boolean) {
+    try { recognitionRef.current?.abort?.(); } catch { /* previous session already closed */ }
+    const rec = new Ctor() as unknown as {
+      lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number;
       onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
-      onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void;
+      onend: (() => void) | null;
+      onerror: ((e: { error?: string }) => void) | null;
+      onnomatch: (() => void) | null;
+      start: () => void; stop: () => void; abort: () => void;
     };
-    rec.lang = lang;
+    rec.lang = langCode;
     rec.interimResults = true;
     rec.continuous = false;
+    rec.maxAlternatives = 1;
+    askedRef.current = "";
+    transcriptRef.current = "";
+    setTranscript("");
     rec.onresult = (e) => {
-      let text = "";
-      let final = false;
-      for (let i = 0; i < e.results.length; i++) {
-        text += e.results[i][0].transcript;
-        if (e.results[i].isFinal) final = true;
-      }
+      const { text, final } = mergeTranscript(e.results);
+      transcriptRef.current = text;
       setTranscript(text);
-      if (final) ask(text);
+      if (final && text && askedRef.current !== text) {
+        askedRef.current = text;
+        void ask(text);
+      }
     };
-    rec.onend = () => setVoice((v) => (v === "listening" ? "idle" : v));
-    rec.onerror = () => setVoice("unsupported");
+    rec.onnomatch = () => { setErrorKind("no-speech"); setVoice("error"); };
+    rec.onerror = (e) => {
+      const kind = classifyVoiceError(e.error);
+      if (kind === "language" && !retried) {
+        startRecognition(Ctor, "en-US", true);
+        return;
+      }
+      if (kind === "aborted") { setVoice("idle"); return; }
+      setErrorKind(kind); setVoice("error");
+    };
+    rec.onend = () => {
+      // Some browsers end without a final result; use the live transcript.
+      const pending = transcriptRef.current.trim();
+      if (pending && askedRef.current !== pending) {
+        askedRef.current = pending;
+        void ask(pending);
+        return;
+      }
+      setVoice((v) => (v === "listening" ? "idle" : v));
+    };
     recognitionRef.current = rec;
-    setVoice("listening");
-    rec.start();
+    try {
+      rec.start();
+      setVoice("listening");
+    } catch {
+      setErrorKind("unknown"); setVoice("error");
+    }
+  }
+
+  async function startVoiceNote(clientX: number) {
+    if (recording || voice === "listening") return;
+    holdStartXRef.current = clientX;
+    setCancelArmed(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) audioChunksRef.current.push(e.data); };
+      mediaRecorderRef.current = recorder;
+      recorder.start(200);
+      setRecording(true); setRecordSec(0);
+      const started = Date.now();
+      recordTimerRef.current = setInterval(() => setRecordSec(Math.floor((Date.now() - started) / 1000)), 250);
+      // Transcribe in parallel with Urdu recognition.
+      const w = window as unknown as Record<string, unknown>;
+      const Ctor = (w.SpeechRecognition || w.webkitSpeechRecognition) as (new () => Record<string, unknown>) | undefined;
+      if (Ctor) startRecognition(Ctor, recognitionLangFor(assistantLang), false);
+    } catch {
+      setErrorKind("permission-denied"); setVoice("error");
+    }
+  }
+  function finishVoiceNote(send: boolean) {
+    if (!recording) return;
+    setRecording(false);
+    if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+    const recorder = mediaRecorderRef.current;
+    const durationSec = Math.max(1, recordSec);
+    recognitionRef.current?.stop();
+    if (!send || cancelArmed) {
+      recorder?.stream.getTracks().forEach((t) => t.stop());
+      try { recorder?.stop(); } catch { /* already stopped */ }
+      setTranscript(""); transcriptRef.current = ""; askedRef.current = "cancelled";
+      setVoice("idle"); setCancelArmed(false);
+      return;
+    }
+    if (recorder) {
+      recorder.onstop = () => {
+        recorder.stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        pendingAudioRef.current = { url: URL.createObjectURL(blob), durationSec };
+        const text = transcriptRef.current.trim();
+        if (text && askedRef.current !== text) { askedRef.current = text; void ask(text); }
+        else if (!text) { setErrorKind("no-speech"); setVoice("error"); }
+      };
+      try { recorder.stop(); } catch { /* already stopped */ }
+    }
   }
 
   const stateLabel: Record<VoiceState, string> = {
-    idle: "Tayyar hoon. Mic dabayein ya Roman Urdu mein likh kar poochain.",
-    listening: "Listening. Bolain, main sun raha hoon.",
-    thinking: "Soch raha hoon. Data check kar raha hoon, invent kuch nahi hoga.",
-    speaking: "Bol raha hoon. Rokna ho to Stop dabayein.",
-    unsupported: "Is browser mein voice recognition support nahi hai. Text mein Roman Urdu likh kar poochain, sab kaam karega. Voice ke liye Chrome try karein.",
+    idle: "Ready. Tap the microphone and speak, or type below.",
+    listening: "Listening now. Speak, I am hearing you.",
+    thinking: "Thinking. Checking your data, nothing will be invented.",
+    speaking: "Speaking the answer. Tap Stop to silence it.",
+    error: errorKind ? voiceErrorGuidance(errorKind) : voiceErrorGuidance("unknown"),
+    unsupported: voiceErrorGuidance("unsupported"),
   };
 
   return (
@@ -204,15 +340,53 @@ export default function AssistantPage() {
               style={{ height: `${h * 56}px`, animationDelay: `${i * 0.09}s` }} />
           ))}
         </div>
-        <button onClick={toggleMic} aria-label={voice === "listening" ? "Stop listening" : "Start voice command"}
-          className={`${voice === "listening" ? "listening" : ""} mt-4 h-24 w-24 rounded-full bg-[#0e7490] text-sm font-extrabold text-white shadow-xl`}>
-          {voice === "listening" ? "STOP" : "MIC"}
+        <button onClick={toggleMic} aria-label={voice === "listening" ? "Stop listening" : "Tap and speak"}
+          className={`${voice === "listening" ? "listening animate-pulse ring-8 ring-[#0e7490]/30" : ""} mt-4 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#0e7490] to-[#6d28d9] text-white shadow-2xl transition hover:scale-105`}>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+          <span className="mt-1 text-xs font-extrabold uppercase tracking-wide">{voice === "listening" ? "Stop" : "Tap and speak"}</span>
         </button>
+        <div className="mx-auto mt-5 max-w-2xl">
+          {recording ? (
+            <div className={`flex items-center gap-3 rounded-full p-3 ${cancelArmed ? "bg-[#b45309]/15" : "surface"}`} role="status" aria-live="polite">
+              <span className="h-3 w-3 animate-pulse rounded-full bg-[#b45309]" aria-hidden="true" />
+              <span className="font-mono font-bold">{Math.floor(recordSec / 60)}:{String(recordSec % 60).padStart(2, "0")}</span>
+              <span className="flex h-8 flex-1 items-end gap-1" aria-hidden="true">
+                {[0.4, 0.8, 0.55, 1, 0.65, 0.9, 0.5, 0.75, 0.45, 0.85, 0.6, 0.95].map((h, i) => (
+                  <span key={i} className="wave-bar w-1.5 rounded-full bg-[#0e7490]" style={{ height: `${h * 30}px`, animationDelay: `${i * 0.07}s` }} />
+                ))}
+              </span>
+              <span className="text-sm font-semibold">{cancelArmed ? "Release to cancel" : "Slide left to cancel, release to send"}</span>
+              <button onClick={() => finishVoiceNote(false)} className="rounded-full bg-[#b45309] px-4 py-2 text-sm font-bold text-white">Cancel</button>
+            </div>
+          ) : (
+            <button
+              onPointerDown={(e) => { e.preventDefault(); void startVoiceNote(e.clientX); }}
+              onPointerMove={(e) => { if (recording) setCancelArmed(holdStartXRef.current - e.clientX > 80); }}
+              onPointerUp={() => finishVoiceNote(true)}
+              onPointerLeave={() => { if (recording) finishVoiceNote(true); }}
+              onContextMenu={(e) => e.preventDefault()}
+              aria-label="Hold to record a voice note, release to send"
+              className="w-full touch-none select-none rounded-full bg-gradient-to-r from-[#0e7490] to-[#6d28d9] px-6 py-4 font-extrabold text-white shadow-lg">
+              Hold to record voice note, release to send
+            </button>
+          )}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Voice language">
+          {([["roman-urdu", "Roman Urdu"], ["urdu", "Urdu"], ["english", "English"]] as [AssistantLanguage, string][]).map(([value, label]) => (
+            <button key={value} onClick={() => setAssistantLang(value)} aria-pressed={assistantLang === value}
+              className={assistantLang === value ? "rounded-full bg-[#0e7490] px-4 py-2 text-sm font-bold text-white" : "surface rounded-full px-4 py-2 text-sm font-bold"}>{label}</button>
+          ))}
+          <button onClick={testSpeaker} className="surface rounded-full px-4 py-2 text-sm font-bold">Test speaker</button>
+          {voice === "speaking" ? <button onClick={stopSpeaking} className="rounded-full bg-[#b45309] px-4 py-2 text-sm font-bold text-white">Stop voice</button> : null}
+        </div>
         <p className="mt-4 font-bold" aria-live="polite">Voice Agent: {stateLabel[voice]}</p>
+        {voice === "error" || voice === "unsupported" ? (
+          <p role="alert" className="mx-auto mt-3 max-w-2xl rounded-2xl border border-[#b45309] bg-[#b45309]/10 p-4 text-left text-sm font-semibold">{stateLabel[voice]}</p>
+        ) : null}
         <div className="mx-auto mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-3 text-sm font-semibold">
-          <label>Zubaan (default Roman Urdu)
+          <label>Language
             <select value={assistantLang} aria-label="Assistant language" className="surface ml-2 rounded-full px-3 py-2"
-              onChange={(e) => { const v = e.target.value as AssistantLanguage; setAssistantLang(v); setLang(v === "urdu" ? "ur-PK" : v === "english" ? "en-US" : "en-PK"); }}>
+              onChange={(e) => setAssistantLang(e.target.value as AssistantLanguage)}>
               <option value="roman-urdu">Roman Urdu (default)</option><option value="urdu">Urdu script</option><option value="english">English</option>
             </select></label>
           <label>Voice
@@ -251,8 +425,23 @@ export default function AssistantPage() {
         <h2 className="text-xl font-extrabold">Conversation</h2>
         {turns.map((t, i) => (
           <article key={i} className={`surface fade-up max-w-3xl rounded-2xl p-5 ${t.role === "ceo" ? "ml-auto border-[#0e7490]" : ""}`}>
-            <p className="muted text-xs font-extrabold uppercase tracking-wide">{t.role === "ceo" ? "CEO" : "FAA AI Assistant"}</p>
+            <p className="muted text-xs font-extrabold uppercase tracking-wide">{t.role === "ceo" ? "CEO" : "AVADA Assistant"}</p>
             <p className="mt-2">{t.text}</p>
+            {t.audioUrl ? (
+              <p className="mt-3 flex items-center gap-3">
+                <audio controls src={t.audioUrl} className="h-10 max-w-full" aria-label="Your voice note" />
+                <span className="muted text-sm font-semibold">{t.durationSec ?? 0}s voice note</span>
+              </p>
+            ) : null}
+            {t.role === "assistant" ? (
+              <p className="mt-3 flex flex-wrap items-center gap-2">
+                <button onClick={() => speak(t.text)} className="surface rounded-full px-4 py-2 text-sm font-bold">Play voice reply</button>
+                {[1, 1.5, 2].map((v) => (
+                  <button key={v} onClick={() => setReplySpeed(v)} aria-pressed={replySpeed === v}
+                    className={replySpeed === v ? "rounded-full bg-[#0e7490] px-3 py-2 text-sm font-bold text-white" : "surface rounded-full px-3 py-2 text-sm font-bold"}>{v}x</button>
+                ))}
+              </p>
+            ) : null}
             {t.intent ? (
               <div className="mt-4 rounded-xl border border-dashed p-4 text-sm">
                 <p><strong>Report:</strong> {t.intent.report}</p>

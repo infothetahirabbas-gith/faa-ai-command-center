@@ -38,8 +38,24 @@ function cleanName(raw: string): string {
   return raw.replace(/\b(super admin|general manager|gm|branch manager|team lead|manager|sales executive|calling agent|support|operations|finance|hr|ko|ka|ki|please|plz)\b/gi, "")
     .replace(/\s+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
 }
+// ur-PK recognition returns Urdu script; map common command words to the
+// Roman Urdu vocabulary the parser understands, so spoken Urdu works.
+const URDU_WORDS: [RegExp, string][] = [
+  [/آج/g, "aaj"], [/کی/g, "ki"], [/کا/g, "ka"], [/کے/g, "ke"], [/سیلز|فروخت/g, "sales"],
+  [/رپورٹ/g, "report"], [/دکھاؤ|دکھائیں/g, "dikhao"], [/کھولو|کھولیں/g, "kholo"],
+  [/واٹس ایپ/g, "whatsapp"], [/جواب نہیں|بغیر جواب/g, "unanswered"], [/ملازم/g, "employee"],
+  [/نام/g, "name"], [/تلاش|ڈھونڈو/g, "search"], [/حذف|ہٹاؤ/g, "remove"], [/شامل|نیا/g, "add"],
+  [/مارکیٹنگ/g, "marketing"], [/لیڈز/g, "leads"], [/کسٹمر|گاہک/g, "customer"],
+  [/بکنگ/g, "bookings"], [/مالیات|فنانس/g, "finance"], [/ترتیبات/g, "settings"],
+  [/دو|دیں/g, "do"], [/بتاؤ|بتائیں/g, "batao"], [/کتنی|کتنے/g, "kitni"], [/ہے|ہیں/g, "hai"],
+];
+export function normalizeUrduCommand(raw: string): string {
+  let out = raw;
+  for (const [re, word] of URDU_WORDS) out = out.replace(re, ` ${word} `);
+  return out.replace(/\s+/g, " ").trim();
+}
 export function parseVoiceCommand(raw: string): VoiceAction {
-  const text = raw.trim();
+  const text = normalizeUrduCommand(raw.trim());
   const low = text.toLowerCase();
   if (!text) return { kind: "unknown" };
   if (/(whatsapp|message).*(unanswered|jawab nahi|pending)|(unanswered|jawab nahi).*(whatsapp|message)/.test(low)) return { kind: "whatsapp_unanswered" };
