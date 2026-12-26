@@ -1,5 +1,17 @@
 # Development Status
 
+## Module 28 Auth/Face/Zero-Trust + score pass, 26 Dec 2026 (v1.0.0)
+Premium /login/, /accounts/ admin creation/invite/suspend/MFA/face enroll,
+/login-security/ dashboard, salted PBKDF2 password vault, TOTP MFA, hashed
+backup codes, face consent/camera/liveness UI (provider not connected,
+never claimed as identity verification), zero-trust role model, sessions/
+devices revoke, suspicious-login Guardian signals, expiring recovery
+tokens, auth gate default OFF with CEO account required to enable so the
+owner is never locked out. Tests 139/139, typecheck and build pass.
+Honest score 69 to 76/100, 100/100 NOT awarded: remaining 24 points are
+credentials/infrastructure only, listed in docs/FINAL_DELIVERY_REPORT.md.
+See docs/AUTH_MODULE28.md.
+
 ## Master Upgrade + Enterprise Intelligence + Scope Freeze, 26 Dec 2026 (v0.8.0)
 
 Gap analysis, enterprise logic, permission engine, travel/finance/CRM/marketing/SLA/approval/data-quality/briefing/BI/forecast/retention/anomaly/digital twin/autopilot/meeting/vendor/knowledge/branch/API/AI governance, customer portal, emergency, compliance, notification intelligence, release/rollback, data lifecycle, E2E QA center and scope freeze shipped credential-free over entered records. Database/auth/integrations remain honest Not connected until credentials and successful sync. See docs/GAP_ANALYSIS.md and docs/IMPLEMENTATION_REPORT.md.

@@ -21,6 +21,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     setCustomNav(loadJson<CustomModule[]>(CUSTOM_MODULES_KEY, []));
   }, [dark]);
+  // Module 28 auth gate: default OFF so the owner is never locked out.
+  // When the owner enables it in Accounts, internal pages require a valid
+  // local session in this browser. Server enforcement follows DB/auth.
+  useEffect(() => {
+    try {
+      const gate = loadJson<boolean>("faa-auth-gate-v1", false);
+      if (!gate || pathname === "/login/" || pathname === "/login") return;
+      const currentId = loadJson<string | null>("faa-current-session-v1", null);
+      const sessions = loadJson<{ id: string; revoked: boolean; expiresAt: string }[]>("faa-sessions-v1", []);
+      const valid = sessions.some((s) => s.id === currentId && !s.revoked && new Date(s.expiresAt) > new Date());
+      if (!valid) window.location.href = "/login/";
+    } catch { /* storage blocked: never lock the owner out */ }
+  }, [pathname]);
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
       <aside className="bg-[#171a21] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
@@ -39,7 +52,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel, AI Business Operating System (FAA AI OS). 23 modules, Phase 1 core plus backend architecture.</p>
         <nav aria-label="Main" className={`${open ? "block" : "hidden"} px-3 pb-5 lg:block`}>
-          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments A-J" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence ML" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/api-docs/", label: "API / Webhook Docs" }].map((item) => {
+          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments A-J" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence ML" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/login/", label: "Secure Login" }, { href: "/accounts/", label: "Employee Accounts" }, { href: "/login-security/", label: "Login Security" }, { href: "/api-docs/", label: "API / Webhook Docs" }].map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
             return (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}

@@ -36,7 +36,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <section className="fade-up rounded-3xl border-2 border-[#981b2b] p-6" aria-label="New all in one system">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v0.9 Autonomous AI + Module 27 ML, har button working</span>
+          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v1.0 Module 28 Secure Login, Face, MFA, Zero-Trust, har button working</span>
           <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Updated 26 Dec 2026</span>
           <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</span>
         </div>
@@ -60,6 +60,10 @@ export default function Dashboard() {
             ["Executive Intelligence ML", "Forecast, recommendations, opportunities, advisor", "/executive-intelligence/"],
             ["Departments A-J", "Marketing se Management, custom department bhi", "/departments/"],
             ["Google Reviews", "Sentiment, draft reply approval, fake review kabhi nahi", "/reviews/"],
+            ["Secure Login", "Email/username, password, MFA, face option", "/login/"],
+            ["Employee Accounts", "CEO account, invite, suspend, MFA, face enroll", "/accounts/"],
+            ["Login Security", "Failed logins, sessions, devices, incidents", "/login-security/"],
+            ["Password Protection", "Auth gate ON/OFF, pehle CEO account banayein", "/accounts/"],
           ].map(([title, body, href]) => (
             <a key={title} href={href} className="surface rounded-2xl p-4 transition hover:border-[#981b2b]">
               <span className="block font-extrabold text-[#981b2b]">{title}</span>

@@ -87,3 +87,22 @@ listed as remaining, never claimed.
 Critical defects in credential-free scope: 0 known after tests and live
 cross-check. Production gates (database, auth, integrations) are Blocked,
 so overall 100/100 is NOT awarded.
+
+## Module 28 Auth/Face/Zero-Trust, 26 Dec 2026
+| ID | Requirement | Status | Evidence | Remaining |
+|---|---|---|---|---|
+| M28-1 | Premium login page | Verified | /login/ live, tests/auth28 | Server session cookies |
+| M28-2 | Account creation/invite/admin | Verified | /accounts/ live | Email/WhatsApp invite delivery |
+| M28-3 | Password security | Tested | PBKDF2 salted hash, strength, lockout tests | Argon2id server, breach screening |
+| M28-4 | Face verification | Implemented | Consent, camera, liveness UI, hashed template | Biometric provider, PAD testing |
+| M28-5 | MFA TOTP/backup/passkey | Tested | TOTP + backup code tests | Passkey registration server |
+| M28-6 | Zero-trust roles | Tested | zeroTrustCheck denial tests | Server enforcement every API |
+| M28-7 | Sessions/devices | Verified | /login-security/ revoke live | IP/location history server |
+| M28-8 | Suspicious login Guardian | Tested | suspiciousSignals tests | Edge IP blocking |
+| M28-9 | Password recovery | Tested | Token expiry/hash tests | Email delivery |
+| M28-10 | Login security dashboard | Verified | Real local record counts | Server records |
+| M28-11 | Auth gate no lockout | Verified | Default OFF, CEO required to enable | Server page protection |
+Dependency scan: npm audit 403 policy denied again; alternative npm outdated
+run 26 Dec: next 15.5.31 current=wanted, no wanted updates pending.
+Accessibility: aria labels 55+, labelled forms, 44px targets, focusable
+controls; full screen-reader lab test not run, not claimed.

@@ -60,3 +60,22 @@ Retest 127/127 pass. Remaining defects are the Blocked items in section D.
 3. Connect WhatsApp, email, ads, telephony, GBP one by one with test sync.
 4. Deploy Python ai-service and Redis workers on suitable host.
 5. Run E2E, load, penetration and dependency scans, then rescore.
+
+## Module 28 + 100/100 maximization pass, 26 Dec 2026 (v1.0.0)
+Score movement: 69/100 to 76/100 honest. 100/100 NOT awarded.
+Functional 16/20, UI/UX 9/10, Security 11/15, Performance 7/10,
+AI/ML 10/15, Tests 13/15, Documentation 5/5, Production readiness 5/10.
+Gains: Module 28 auth/face/MFA/zero-trust live, 139/139 tests, security
+headers hardened (HSTS, CSP frame-ancestors, COOP, camera self fix),
+dependency outdated check, accessibility pass.
+Points lost per blocker (24 total): central database + server auth 8,
+live integrations WhatsApp/email/ads/GBP/telephony 6, workers/Redis/S3/
+Python ML host 4, face biometric provider 2, real company data for ML
+accuracy 2, E2E/load/pen/dependency-scan evidence 2.
+Exact credentials to reach 100, secure channels only, never chat:
+DATABASE_URL, AUTH_SECRET, AUTH_URL, GEMINI_API_KEY or
+GOOGLE_AI_STUDIO_API_KEY, WhatsApp Business Phone Number ID + WABA ID +
+access token + verify token, Gmail/email OAuth or IMAP, Meta Ads token +
+ad account, Google Ads developer token + customer ID, Google Business
+Profile access, telephony provider keys, REDIS_URL, S3 bucket + scoped
+keys, Python ML host, face verification provider account.
