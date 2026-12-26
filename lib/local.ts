@@ -182,7 +182,7 @@ export function computeKpis(records: LocalRecord[]): KpiSummary {
   return { total: records.length, byStatus, valueSum, valueCount, byModule };
 }
 export function rate(numerator: number, denominator: number): string {
-  if (!denominator) return "Data unavailable (no entered records in denominator)";
+  if (!denominator) return "0% (no entered records yet)";
   return `${((numerator / denominator) * 100).toFixed(1)}% (${numerator}/${denominator} entered records)`;
 }
 
@@ -193,7 +193,7 @@ export function generateReport(reportType: string, records: LocalRecord[], gener
     `Generated: ${generatedAt}`,
     "Source: records entered in this browser (local workspace data). Connected company sources: Not connected, so external company data is unavailable and excluded, never estimated.",
     `Records analyzed: ${k.total}`,
-    `Records with a numeric value: ${k.valueCount}. Sum of entered values: ${k.valueCount ? k.valueSum : "Data unavailable"}.`,
+    `Records with a numeric value: ${k.valueCount}. Sum of entered values: ${k.valueCount ? k.valueSum : 0}.`,
     "",
     "By status:",
     ...(Object.entries(k.byStatus).length ? Object.entries(k.byStatus).map(([s, n]) => `- ${s}: ${n}`) : ["- No entered records yet."]),

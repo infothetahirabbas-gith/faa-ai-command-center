@@ -35,7 +35,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <section className="fade-up rounded-3xl border-2 border-[#981b2b] p-6" aria-label="New all in one system">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v0.6 All in One</span>
+          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v0.7 All in One, har button working</span>
           <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Updated 26 Dec 2026</span>
           <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</span>
         </div>
