@@ -21,6 +21,10 @@ enum Role {
   FINANCE
   HR
   VIEWER
+  SUPER_ADMIN
+  GENERAL_MANAGER
+  OPERATIONS
+  CUSTOM
 }
 
 model Branch {
@@ -428,3 +432,19 @@ model SlaPolicy {
   targetMinutes Int
   isActive     Boolean @default(true)
 }
+
+// v0.8 enterprise expansion. Schema ready, database not connected until DATABASE_URL.
+model Permission { id String @id @default(cuid()) role String module String action String branchId String? department String? assignedOnly Boolean @default(false) fieldsDenied String[] @default([]) aiTools Boolean @default(false) @@unique([role,module,action,branchId]) @@index([role,module]) }
+model Invitation { id String @id @default(cuid()) email String role String tokenHash String status String @default("pending") expiresAt DateTime acceptedAt DateTime? createdAt DateTime @default(now()) @@index([email,status]) }
+model Session { id String @id @default(cuid()) userId String tokenHash String expiresAt DateTime revokedAt DateTime? createdAt DateTime @default(now()) @@index([userId]) }
+model TravelCase { id String @id @default(cuid()) bookingId String? service String status String pnr String? country String? visaCategory String? groupName String? supplierId String? details Json? deletedAt DateTime? createdAt DateTime @default(now()) updatedAt DateTime @updatedAt @@index([service,status]) }
+model Invoice { id String @id @default(cuid()) customerId String? bookingId String? amount Decimal currency String @default("PKR") rate Decimal @default(1) status String @default("issued") dueAt DateTime? createdAt DateTime @default(now()) @@index([status]) }
+model LedgerEntry { id String @id @default(cuid()) account String debit Decimal @default(0) credit Decimal @default(0) currency String @default("PKR") rate Decimal @default(1) reference String? reversalOfId String? createdAt DateTime @default(now()) @@index([account,createdAt]) }
+model Approval { id String @id @default(cuid()) action String requestedBy String? reason String? risk String @default("medium") status String @default("pending") affected Json? decidedBy String? result String? createdAt DateTime @default(now()) decidedAt DateTime? @@index([status]) }
+model DocumentVault { id String @id @default(cuid()) title String category String storageKey String? ownerId String? customerId String? expiresAt DateTime? deletedAt DateTime? createdAt DateTime @default(now()) @@index([category]) }
+model EmailConversation { id String @id @default(cuid()) mailbox String subject String? customerId String? assigneeId String? status String @default("unread") lastMessageAt DateTime? createdAt DateTime @default(now()) }
+model ApiKey { id String @id @default(cuid()) name String keyHash String scopes String[] @default([]) rateLimit Int @default(100) lastUsedAt DateTime? revokedAt DateTime? createdAt DateTime @default(now()) }
+model WebhookEndpoint { id String @id @default(cuid()) url String events String[] @default([]) secretHash String isActive Boolean @default(true) createdAt DateTime @default(now()) }
+model DataQualityIssue { id String @id @default(cuid()) type String severity String entity String entityId String status String @default("open") ownerId String? createdAt DateTime @default(now()) resolvedAt DateTime? @@index([status,severity]) }
+model EmergencyCase { id String @id @default(cuid()) title String severity String status String @default("open") assigneeId String? escalatedTo String? createdAt DateTime @default(now()) resolvedAt DateTime? }
+model ComplianceRecord { id String @id @default(cuid()) type String jurisdiction String? subjectId String? status String expiresAt DateTime? createdAt DateTime @default(now()) }
