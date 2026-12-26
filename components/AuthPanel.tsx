@@ -171,7 +171,7 @@ export function LoginPanel() {
   return (
     <section className="mx-auto max-w-xl space-y-5" aria-label="Secure login">
       <div className="surface rounded-3xl border-2 border-[#981b2b] p-6">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Module 28, Zero-Trust Login</p>
+        <img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-3 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Secure Login</p>
         <h1 className="mt-2 text-3xl font-extrabold">FAA Secure Login</h1>
         <p className="muted mt-2 text-sm">Fly Aviation Travel, AI Command Center. Har employee ka apna account. Accounts abhi browser-local vault mein hain jab tak database aur auth server connect na hon. Password kabhi plain text mein save nahi hota.</p>
         {store.accounts.length === 0 ? (

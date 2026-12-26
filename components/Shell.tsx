@@ -25,6 +25,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // When the owner enables it in Accounts, internal pages require a valid
   // local session in this browser. Server enforcement follows DB/auth.
   const [loggedIn, setLoggedIn] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   useEffect(() => {
     try {
       const accounts = loadJson<unknown[]>("faa-accounts-v1", []);
@@ -34,10 +35,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       const valid = sessions.some((s) => s.id === currentId && !s.revoked && new Date(s.expiresAt) > new Date());
       setLoggedIn(valid);
       const isLogin = pathname === "/login/" || pathname === "/login";
-      // First run: no account yet, Super Admin setup lazmi hai.
+      // Tahir rule: login se pehle sirf login screen, baqi kuch nazar nahi.
       if (accounts.length === 0 && !isLogin) { window.location.href = "/login/?setup=super-admin"; return; }
-      if (gate && !valid && !isLogin) window.location.href = "/login/";
-    } catch { /* storage blocked */ }
+      if (!valid && !isLogin) { window.location.href = "/login/"; return; }
+      setAuthChecked(true);
+    } catch { setAuthChecked(true); }
   }, [pathname]);
   function logout() {
     try {
@@ -47,6 +49,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       localStorage.setItem("faa-current-session-v1", JSON.stringify(null));
     } catch {}
     window.location.href = "/login/";
+  }
+  const isLoginPage = pathname === "/login/" || pathname === "/login";
+  if (!authChecked && !isLoginPage) {
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><p className="muted mt-1 text-sm">Secure login check ho raha hai...</p></div></main>;
+  }
+  if (isLoginPage && !loggedIn) {
+    return <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-8" aria-label="Secure login only">{children}</main>;
+  }
+  if (!loggedIn) {
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/login/" className="mt-4 inline-block rounded-full bg-[#981b2b] px-6 py-3 text-sm font-extrabold text-white">Login karein</a></div></main>;
   }
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
