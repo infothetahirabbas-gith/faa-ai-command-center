@@ -79,12 +79,12 @@ export async function verifyPassword(password: string, salt: string, expectedHas
 
 export function passwordStrength(pw: string): { score: number; label: string; problems: string[] } {
   const problems: string[] = [];
-  if (pw.length < 10) problems.push("Kam az kam 10 characters");
-  if (!/[a-z]/.test(pw)) problems.push("Chhota letter (a-z)");
-  if (!/[A-Z]/.test(pw)) problems.push("Bara letter (A-Z)");
-  if (!/\d/.test(pw)) problems.push("Number (0-9)");
-  if (!/[^A-Za-z0-9]/.test(pw)) problems.push("Symbol (!@# waghera)");
-  if (/(password|faa|flyaviation|123456|qwerty)/i.test(pw)) problems.push("Aam/guessable lafz na rakhein");
+  if (pw.length < 10) problems.push("at least 10 characters");
+  if (!/[a-z]/.test(pw)) problems.push("a lowercase letter (a-z)");
+  if (!/[A-Z]/.test(pw)) problems.push("an uppercase letter (A-Z)");
+  if (!/\d/.test(pw)) problems.push("a number (0-9)");
+  if (!/[^A-Za-z0-9]/.test(pw)) problems.push("a symbol (such as !@#)");
+  if (/(password|faa|flyaviation|123456|qwerty)/i.test(pw)) problems.push("no common or guessable word");
   const score = Math.max(0, 5 - problems.length) + (pw.length >= 16 ? 1 : 0);
   const label = score >= 5 ? "Strong" : score >= 3 ? "Medium" : "Weak";
   return { score, label, problems };
@@ -123,9 +123,9 @@ export async function tokenMatches(token: string, tokenHash: string | null) {
 }
 
 /** Generic error: never reveals whether an account exists. */
-export const LOGIN_ERROR = "Email/username ya password ghalat hai. Dobara try karein.";
+export const LOGIN_ERROR = "Email/username or password is incorrect. Please try again.";
 export const RECOVERY_MESSAGE =
-  "Agar account maujood hai to recovery link tayyar ho jayega. Email provider connect hone par link email se jayega.";
+  "If the account exists, a recovery link will be prepared. Once the email provider is connected, the link will be sent by email.";
 
 // Zero-trust role access: which areas each role may open. Server-side
 // enforcement spec lives in docs; this model drives UI + API checks.
@@ -305,3 +305,27 @@ export const newSession = (accountId: string, remember = true): Session => ({
 });
 export const sessionValid = (sessions: Session[], currentId: string | null, now = new Date()) =>
   sessions.some((s) => s.id === currentId && !s.revoked && new Date(s.expiresAt) > now);
+
+// Owner order 26 Dec 2026 19:21 PKT: no create button anywhere on the
+// login screen. First login in a browser with no account creates the
+// Super Admin account automatically and logs in, protection ON.
+// Recovery codes are shown after login in Settings, never on login.
+export const RECOVERY_CODES_PENDING_KEY = "faa-recovery-codes-pending-v1";
+export async function firstLoginSuperAdmin(
+  identifier: string, password: string, existing: Account[],
+): Promise<{ created: boolean; account?: Account; recoveryCodes?: string[]; error?: string }> {
+  if (existing.length) return { created: false };
+  const id = identifier.trim();
+  if (!id) return { created: false, error: "Enter your email or username." };
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
+  const username = (isEmail ? id.split("@")[0] : id).toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  if (!/^[a-z0-9._-]{3,}$/.test(username))
+    return { created: false, error: "Username must be at least 3 characters, letters or numbers." };
+  const strength = passwordStrength(password);
+  if (strength.label === "Weak")
+    return { created: false, error: `Use a strong password: ${strength.problems.join(", ")}.` };
+  const { account, recoveryCodes } = await buildSuperAdminAccount({
+    fullName: username, email: isEmail ? id : "", username, password,
+  });
+  return { created: true, account, recoveryCodes };
+}

@@ -1,7 +1,7 @@
 # Development Status
 
 ## Login URL /tahir, 26 Dec 2026
-Secure login and first-run Super Admin setup now live at /tahir (minimal English, Fly Aviation logo, Create Super Admin secondary). Legacy /login and /login?setup=super-admin redirect to /tahir. Unauthenticated users see only the login screen. Modules 1-120 preserved.
+Secure login live at /tahir: Fly Aviation logo, Email or Username, Password, Secure Login button only, all English, no create button or link anywhere on the login screen (owner order 19:21 PKT). First login in a browser with no account automatically creates the Super Admin account from the entered username/email and strong password, logs in, and turns password protection ON; recovery codes wait in Settings after login. Later logins verify normally, wrong password fails with lockout. Legacy /login redirects to /tahir. Unauthenticated users see only the login screen. Tests 180/180. Modules 1-120 preserved.
 
 ## Modules 26-120 + Technical Audit, 26 Dec 2026 (v1.2.0)
 Modules 26-42, 43-57, 60-75, 77-91, 93-107, 109-120 live at /enterprise-intelligence/ and /modules-93-120/: knowledge graph, events, employee assistant, priority, opportunity, customer voice, leakage, audit, meetings, change, continuity simulator, journey, AI governance, multi-language, self-improvement, portfolio, assets, contracts, QA, process designer, API center, warehouse BI, accessibility, licenses, legal documents, enterprise search, maturity, payroll, multi-company companyId isolation. Tests 175/175. Honest score 80/100. See docs/TECHNICAL_AUDIT_120.md.

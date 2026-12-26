@@ -7,7 +7,7 @@ import {
   hashPassword, isLocked, makeExpiringToken, passkeyAvailable, passwordStrength,
   registerFailure, sha256Hex, suspiciousSignals, throttleDelayMs, tokenExpired,
   totpUri, uid, validateAccountInput, verifyPassword, verifyTotp,
-  buildSuperAdminAccount, newSession, validateSuperAdminSetup,
+  firstLoginSuperAdmin, newSession, RECOVERY_CODES_PENDING_KEY,
   type Account, type AuthEvent, type AuthRole, type Session,
 } from "@/lib/auth28";
 import { loadJson, saveJson } from "@/lib/local";
@@ -50,71 +50,65 @@ export function LoginPanel() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [remember, setRemember] = useState(false);
   const [totp, setTotp] = useState("");
   const [needTotp, setNeedTotp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<"login" | "forgot" | "reset" | "setup">("login");
-  const [resetToken, setResetToken] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [cameraOn, setCameraOn] = useState(false);
-  const [setup, setSetup] = useState({ fullName: "", email: "", username: "", password: "", confirm: "" });
-  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
-  async function createSuperAdmin() {
-    const errors = validateSuperAdminSetup(setup, store.accounts);
-    if (Object.keys(errors).length) { setMessage(Object.values(errors).join(". ")); return; }
-    setBusy(true);
-    const { account, recoveryCodes: codes } = await buildSuperAdminAccount(setup);
-    const session = newSession(account.id, true);
-    store.saveAccounts([account]); store.saveSessions([session]);
-    saveJson(CURRENT_SESSION_KEY, session.id); store.saveGate(true);
-    store.log("super_admin_created", account.id, "First-run Super Admin setup, password protection ON", "critical");
-    setRecoveryCodes(codes); setBusy(false);
-    setMessage("Super Admin login created and password protection is ON. Recovery codes below are shown only once, copy or download and keep them safe. Then open the Dashboard. After logout, every internal page will require login.");
-  }
-  function downloadCodes() {
-    const blob = new Blob([`FAA AI Command Center recovery codes\n${recoveryCodes.join("\n")}\nKeep them safe, do not share.`], { type: "text/plain" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "faa-recovery-codes.txt"; a.click();
-  }
-
-  const findAccount = () => store.accounts.find((a) =>
-    a.email.toLowerCase() === identifier.trim().toLowerCase() ||
-    a.username.toLowerCase() === identifier.trim().toLowerCase());
 
   async function login() {
     setBusy(true); setMessage("");
-    const account = findAccount();
+    // Fresh read at click time so first-login detection is never stale.
+    const accounts = loadJson<Account[]>(ACCOUNTS_KEY, []);
+    if (accounts.length === 0) {
+      // No account in this browser yet: this first login creates the
+      // Super Admin account automatically. No create button anywhere.
+      const result = await firstLoginSuperAdmin(identifier, password, accounts);
+      if (!result.created || !result.account) {
+        setMessage(result.error ?? LOGIN_ERROR); setBusy(false); return;
+      }
+      const session = newSession(result.account.id, true);
+      store.saveAccounts([result.account]); store.saveSessions([session]);
+      saveJson(CURRENT_SESSION_KEY, session.id); store.saveGate(true);
+      saveJson(RECOVERY_CODES_PENDING_KEY, result.recoveryCodes ?? []);
+      store.log("super_admin_created", result.account.id,
+        "First login created the Super Admin account, password protection ON", "critical");
+      setMessage("Welcome. Your account is ready and password protection is ON. Recovery codes are waiting in Settings. Opening your dashboard.");
+      setBusy(false);
+      setTimeout(() => { window.location.href = "/"; }, 1200);
+      return;
+    }
+    const account = accounts.find((a) =>
+      (a.email && a.email.toLowerCase() === identifier.trim().toLowerCase()) ||
+      a.username.toLowerCase() === identifier.trim().toLowerCase());
     await new Promise((r) => setTimeout(r, account ? throttleDelayMs(account.failedAttempts) : 800));
     if (!account || account.status !== "active" || isLocked(account) ||
         !(await verifyPassword(password, account.passwordSalt, account.passwordHash))) {
       if (account) {
         const updated = registerFailure(account);
-        store.saveAccounts(store.accounts.map((a) => a.id === account.id ? updated : a));
+        store.saveAccounts(accounts.map((a) => a.id === account.id ? updated : a));
         store.log("login_failed", account.id,
           isLocked(updated) ? "Account temporarily locked after repeated failures" : "Failed login attempt",
           isLocked(updated) ? "critical" : "warning");
       } else store.log("login_failed", null, "Failed login, unknown identifier", "warning");
-      setMessage(isLocked(account ?? ({} as Account))
+      setMessage(account && isLocked(account)
         ? "Account temporarily locked. Try again later or contact the administrator."
         : LOGIN_ERROR);
       setBusy(false); return;
     }
     if (account.totpSecret && !needTotp) { setNeedTotp(true); setMessage("Enter the 6-digit code from your authenticator app."); setBusy(false); return; }
     if (account.totpSecret && !(await verifyTotp(account.totpSecret, totp))) {
-      store.log("mfa_failed", account.id, "MFA code ghalat", "warning");
+      store.log("mfa_failed", account.id, "MFA code incorrect", "warning");
       setMessage("MFA code is incorrect."); setBusy(false); return;
     }
     const session: Session = {
       id: uid(), accountId: account.id, ...deviceInfo(),
       createdAt: new Date().toISOString(), lastActivityAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + (remember ? 30 : 1) * 86400000).toISOString(),
-      rememberDevice: remember, revoked: false, suspicious: false,
+      expiresAt: new Date(Date.now() + 30 * 86400000).toISOString(),
+      rememberDevice: true, revoked: false, suspicious: false,
     };
-    store.saveSessions([session, ...store.sessions]);
+    store.saveSessions([session, ...loadJson<Session[]>(SESSIONS_KEY, [])]);
     saveJson(CURRENT_SESSION_KEY, session.id);
-    store.saveAccounts(store.accounts.map((a) => a.id === account.id
+    store.saveAccounts(accounts.map((a) => a.id === account.id
       ? { ...a, failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date().toISOString() } : a));
     store.log("login_success", account.id, `${account.fullName} (${account.role}) login`);
     setMessage(account.forcePasswordChange
@@ -124,110 +118,46 @@ export function LoginPanel() {
     setTimeout(() => { window.location.href = "/"; }, 900);
   }
 
-  async function forgot() {
-    const account = findAccount();
-    if (account) {
-      const { token, tokenHash, expiresAt } = await makeExpiringToken(1);
-      store.saveAccounts(store.accounts.map((a) => a.id === account.id
-        ? { ...a, resetTokenHash: tokenHash, resetExpiresAt: expiresAt } : a));
-      store.log("password_recovery_requested", account.id, "Recovery token created, 1 hour expiry", "warning");
-      setMessage(`${RECOVERY_MESSAGE} Local workspace test token (email connect hone par ye screen par nahi dikhega): ${token}`);
-    } else setMessage(RECOVERY_MESSAGE);
-    setMode("reset");
-  }
-
-  async function reset() {
-    const account = findAccount();
-    const strength = passwordStrength(newPassword);
-    if (!account || tokenExpired(account.resetExpiresAt) ||
-        (await sha256Hex(resetToken.trim())) !== account.resetTokenHash) {
-      setMessage("Recovery link or token is invalid or expired."); return;
-    }
-    if (strength.label === "Weak") { setMessage(`Password is weak: ${strength.problems.join(", ")}`); return; }
-    const { hash, salt } = await hashPassword(newPassword);
-    if (account.passwordHistory.includes(hash)) { setMessage("You cannot reuse a previous password."); return; }
-    store.saveAccounts(store.accounts.map((a) => a.id === account.id ? {
-      ...a, passwordHash: hash, passwordSalt: salt,
-      passwordHistory: [account.passwordHash, ...account.passwordHistory].slice(0, 5),
-      resetTokenHash: null, resetExpiresAt: null, failedAttempts: 0, lockedUntil: null,
-      forcePasswordChange: false,
-    } : a));
-    store.saveSessions(store.sessions.map((s) => s.accountId === account.id ? { ...s, revoked: true } : s));
-    store.log("password_reset", account.id, "Password reset, tamam sessions revoke", "warning");
-    setMessage("Password changed and previous sessions revoked. Please log in.");
-    setMode("login");
-  }
-
-  async function startCamera() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) { videoRef.current.srcObject = stream; setCameraOn(true); }
-      store.log("face_failed", findAccount()?.id ?? null,
-        "Face login try: provider not connected, identity verify nahi hui", "warning");
-      setMessage(`${FACE_PROVIDER_STATUS} Please log in with password and MFA.`);
-    } catch { setMessage("Camera permission nahi mili. Please log in with password and MFA."); }
-  }
-
   return (
     <section className="mx-auto w-full max-w-md" aria-label="Secure login">
       <div className="surface rounded-[2rem] border border-white/10 p-8 shadow-2xl">
         <div className="text-center">
           <img src="/logo.svg" alt="Fly Aviation Travel logo" width={110} height={110} className="mx-auto" />
         </div>
-        {recoveryCodes.length ? (
-          <div className="mt-6 space-y-3 rounded-2xl bg-[#171a21] p-4 text-white">
-            <h2 className="text-lg font-extrabold">Recovery codes, shown only once</h2>
-            <p className="text-sm font-bold">Copy or download and keep them in a safe place.</p>
-            <p className="break-all font-mono text-sm">{recoveryCodes.join("  ")}</p>
-            <div className="flex flex-wrap gap-2">
-              <button className={ghostCls} onClick={()=>navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy codes</button>
-              <button className={ghostCls} onClick={downloadCodes}>Download codes</button>
-              <a className={btnCls} href="/">Open Dashboard</a>
-            </div>
-          </div>
-        ) : mode === "setup" ? (
-          <div className="mt-7 space-y-4">
-            <h2 className="text-center text-xl font-extrabold">Create Super Admin account</h2>
-            {([["fullName","Full name"],["email","Email"],["username","Username"]] as const).map(([k,label])=>(
-              <label key={k} className="block text-sm font-bold">{label}<input className={inputCls} value={setup[k]} onChange={(e)=>setSetup({...setup,[k]:e.target.value})} autoComplete={k==="email"?"email":"username"} /></label>))}
-            <label className="block text-sm font-bold">Password
-              <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={setup.password} onChange={(e)=>setSetup({...setup,password:e.target.value})} autoComplete="new-password" />
-              <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span></label>
-            <label className="block text-sm font-bold">Confirm password
-              <input className={inputCls} type={showPw?"text":"password"} value={setup.confirm} onChange={(e)=>setSetup({...setup,confirm:e.target.value})} autoComplete="new-password" /></label>
-            <button className={`${btnCls} w-full`} disabled={busy} onClick={createSuperAdmin}>{busy?"Creating account...":"Create Super Admin account"}</button>
-            <button className="muted w-full text-xs font-semibold underline" onClick={()=>setMode("login")}>Back to login</button>
-          </div>
-        ) : mode === "login" ? (
-          <div className="mt-7 space-y-4">
-            <label className="block text-sm font-bold">Email or Username
-              <input className={inputCls} value={identifier} onChange={(e)=>setIdentifier(e.target.value)} autoComplete="username" /></label>
-            <label className="block text-sm font-bold">Password
-              <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={password} onChange={(e)=>setPassword(e.target.value)} autoComplete="current-password" />
-              <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span></label>
-            {needTotp ? <label className="block text-sm font-bold">Two-factor code<input className={inputCls} inputMode="numeric" value={totp} onChange={(e)=>setTotp(e.target.value)} /></label> : null}
-            <button className={`${btnCls} w-full`} disabled={busy} onClick={login}>{busy?"Verifying...":"Secure Login"}</button>
-            <div className="text-center">
-              <button className="muted text-xs font-semibold underline" onClick={()=>setMode("setup")}>Create Super Admin account</button>
-            </div>
-          </div>
-        ) : mode === "forgot" ? (
-          <div className="mt-7 space-y-4">
-            <label className="block text-sm font-bold">Email or Username<input className={inputCls} value={identifier} onChange={(e)=>setIdentifier(e.target.value)} autoComplete="username" /></label>
-            <button className={`${btnCls} w-full`} onClick={forgot}>Send recovery link</button>
-            <button className="muted w-full text-sm font-bold" onClick={()=>setMode("login")}>Back to login</button>
-          </div>
-        ) : (
-          <div className="mt-7 space-y-4">
-            <label className="block text-sm font-bold">Recovery token<input className={inputCls} value={resetToken} onChange={(e)=>setResetToken(e.target.value)} /></label>
-            <label className="block text-sm font-bold">New password<input className={inputCls} type="password" value={newPassword} onChange={(e)=>setNewPassword(e.target.value)} autoComplete="new-password" /></label>
-            <button className={`${btnCls} w-full`} onClick={reset}>Reset password</button>
-            <button className="muted w-full text-sm font-bold" onClick={()=>setMode("login")}>Back to login</button>
-          </div>
-        )}
+        <form className="mt-7 space-y-4" onSubmit={(e) => { e.preventDefault(); if (!busy) login(); }}>
+          <label className="block text-sm font-bold">Email or Username
+            <input className={inputCls} value={identifier} onChange={(e)=>setIdentifier(e.target.value)} autoComplete="username" /></label>
+          <label className="block text-sm font-bold">Password
+            <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={password} onChange={(e)=>setPassword(e.target.value)} autoComplete="current-password" />
+            <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span></label>
+          {needTotp ? <label className="block text-sm font-bold">Two-factor code<input className={inputCls} inputMode="numeric" value={totp} onChange={(e)=>setTotp(e.target.value)} /></label> : null}
+          <button type="submit" className={`${btnCls} w-full`} disabled={busy}>{busy?"Verifying...":"Secure Login"}</button>
+        </form>
         {message ? <p role="status" className="mt-5 rounded-2xl bg-[#171a21] p-4 text-sm font-bold text-white">{message}</p> : null}
       </div>
     </section>
+  );
+}
+
+export function RecoveryCodesSettings() {
+  const [codes, setCodes] = useState<string[]>([]);
+  useEffect(() => { setCodes(loadJson<string[]>(RECOVERY_CODES_PENDING_KEY, [])); }, []);
+  if (!codes.length) return null;
+  const download = () => {
+    const blob = new Blob([`FAA AI Command Center recovery codes\n${codes.join("\n")}\nKeep them safe, do not share.`], { type: "text/plain" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "faa-recovery-codes.txt"; a.click();
+  };
+  return (
+    <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Recovery codes">
+      <h3 className="text-lg font-extrabold">Recovery codes</h3>
+      <p className="muted mt-1 text-sm">Copy or download these codes and keep them in a safe place. They help you recover your account. Dismiss this panel only after saving them.</p>
+      <p className="mt-3 break-all font-mono text-sm font-bold">{codes.join("  ")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className={ghostCls} onClick={() => navigator.clipboard?.writeText(codes.join("\n"))}>Copy codes</button>
+        <button type="button" className={ghostCls} onClick={download}>Download codes</button>
+        <button type="button" className={btnCls} onClick={() => { saveJson(RECOVERY_CODES_PENDING_KEY, []); setCodes([]); }}>I have saved them</button>
+      </div>
+    </div>
   );
 }
 
