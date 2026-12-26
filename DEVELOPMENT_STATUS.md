@@ -112,3 +112,11 @@ connected data, authenticated CEO session and approvals before it can pass.
 - Module workspace first screen, WhatsApp Connect form auto-open, validation/save/test/disconnect, token browser-local.
 - KPI cards all modules compute entered records, 0/PKR 0/0%, clickable, Add/Connect action, chart from entered data. Data unavailable KPI wall removed.
 - Tests 90/90, build pass.
+
+## v0.9.0 Autonomous AI + Module 27 ML, 26 Dec 2026
+10 AI agents, security guardian IP protection, real health/website checks,
+self-healing guardrails, WhatsApp classification/routing/follow-up, email and
+reviews, calling/departments/performance, Jarvis categories, predictive ML
+with insufficient-data honesty, recommendations with outcomes, opportunities,
+anomaly, decision levels, executive intelligence, Python FastAPI scaffold in
+ai-service (not deployed on Vercel). Tests 127/127.

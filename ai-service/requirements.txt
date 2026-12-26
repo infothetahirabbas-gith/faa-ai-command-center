@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.9
+# Add when real data and host are ready, one problem at a time:
+# pandas, numpy, scikit-learn, xgboost, lightgbm, mlflow, shap, evidently
+# torch / transformers only where deep learning beats simpler models
