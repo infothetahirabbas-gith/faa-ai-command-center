@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "fs";
-describe("unauthenticated shell hidden",()=>{
- it("shell hides nav dashboard until auth",()=>{const s=readFileSync("components/Shell.tsx","utf8");expect(s).toContain("Secure login only");expect(s).toContain("authChecked");expect(s).toContain("login se pehle sirf login screen");expect(s).toContain('"/tahir/"');expect(s).not.toContain("setup=super-admin");});
- it("tahir route and legacy login redirect",()=>{const p=readFileSync("app/tahir/page.tsx","utf8");expect(p).toContain("LoginPanel");const c=readFileSync("middleware.ts","utf8");expect(c).toContain('url.pathname = "/tahir"');expect(c).toContain("/login");});
- it("login page clean logo password forgot face",()=>{const s=readFileSync("components/AuthPanel.tsx","utf8");for(const m of ["Fly Aviation Travel logo","Email or Username","Password","Secure Login"])expect(s).toContain(m);expect(s).not.toContain("mode === \"setup\" || store.accounts.length === 0");expect(s).not.toContain(">Fly Aviation Travel</p>");expect(s).not.toContain("Create Super Admin");expect(s).toContain("firstLoginSuperAdmin");expect(s).toContain("RecoveryCodesSettings");});
+describe("password protection removed by owner order",()=>{
+ it("shell opens dashboard directly, gate dormant default off",()=>{const s=readFileSync("components/Shell.tsx","utf8");expect(s).toContain("password protection removed");expect(s).toContain("avada-auth-gate-v2");expect(s).toContain("setLoggedIn(true)");expect(s).not.toContain('label: "Secure Login"');});
+ it("tahir and login redirect home, no password screen",()=>{for(const f of ["app/tahir/page.tsx","app/login/page.tsx"]){const p=readFileSync(f,"utf8");expect(p).toContain('redirect("/")');expect(p).not.toContain("LoginPanel");}const c=readFileSync("middleware.ts","utf8");expect(c).toContain('url.pathname = "/"');expect(c).toContain("/tahir");expect(c).toContain("/login");});
+ it("accounts toggle remains for later re-enable",()=>{const s=readFileSync("components/AuthPanel.tsx","utf8");expect(s).toContain("Turn password protection ON");expect(s).toContain("dashboard opens directly");expect(s).not.toContain("Create Super Admin");});
 });

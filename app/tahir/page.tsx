@@ -1,3 +1,3 @@
-import { LoginPanel } from "@/components/AuthPanel";
-export const metadata = { title: "Secure Login | AVADA", robots: { index: false, follow: false } };
-export default function Page() { return <LoginPanel />; }
+import { redirect } from "next/navigation";
+export const metadata = { title: "AVADA", robots: { index: false, follow: false } };
+export default function Page() { redirect("/"); }

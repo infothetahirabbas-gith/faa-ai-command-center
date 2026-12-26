@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-// Legacy login URLs land on the clean /tahir login URL.
-// /login?setup=super-admin -> /tahir (no query shown to the user).
+// Owner order 26 Dec 2026 21:38 PKT: password protection removed.
+// Legacy login URLs open the dashboard directly, no password screen.
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
-  const invite = url.searchParams.get("invite");
-  url.pathname = "/tahir";
-  url.search = invite ? `?invite=${encodeURIComponent(invite)}` : "";
+  url.pathname = "/";
+  url.search = "";
   return NextResponse.redirect(url);
 }
-export const config = { matcher: ["/login", "/login/"] };
+export const config = { matcher: ["/login", "/login/", "/tahir", "/tahir/"] };

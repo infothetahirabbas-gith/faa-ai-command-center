@@ -4,7 +4,7 @@ describe("visible executive homepage", () => {
   it("homepage shows premium professional wording, no version or module numbers", () => {
     const page = readFileSync("app/page.tsx", "utf8");
     for (const marker of ["AVADA", "Fly Aviation Travel", "One Platform. Total Business Intelligence.",
-      "One Platform. Total Business Intelligence", "Secure Login", "Employee Accounts", "Login Security",
+      "One Platform. Total Business Intelligence", "Password Protection OFF", "Employee Accounts", "Login Security",
       "Voice Assistant", "WhatsApp Command", "Email Intelligence", "People and Leadership",
       "Access Management", "Expand the System", "Company Memory", "AI Analysis",
       "Performance Command", "Daily Closing Reports", "Awards Center", "My Performance", "Enterprise Intelligence", "Settings"]) {

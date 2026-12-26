@@ -3,7 +3,7 @@ import * as A from "@/lib/auth28";
 describe("first-run Super Admin setup", () => {
   it("setup needed, gate decision setup then login then allow", async () => {
     expect(A.needsSuperAdminSetup([])).toBe(true);
-    expect(A.gateDecision({ pathname: "/", accounts: [], gate: false, sessionValid: false })).toBe("setup");
+    expect(A.gateDecision({ pathname: "/", accounts: [], gate: false, sessionValid: false })).toBe("allow");
     expect(A.gateDecision({ pathname: "/tahir/", accounts: [], gate: false, sessionValid: false })).toBe("allow");
     expect(A.gateDecision({ pathname: "/tahir", accounts: [], gate: false, sessionValid: false })).toBe("allow");
     const { account, recoveryCodes } = await A.buildSuperAdminAccount({ fullName: "Test Admin", email: "admin@example.com", username: "admin", password: "StrongPass1!xyz" });

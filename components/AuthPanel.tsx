@@ -277,8 +277,8 @@ export function AccountsPanel() {
 
       <div className="surface rounded-3xl border-2 border-[#0e7490] p-5">
         <h2 className="text-xl font-extrabold">Password protection (auth gate)</h2>
-        <p className="muted mt-1 text-sm">Super Admin setup karte hi ye khud ON ho jati hai. Logout ke baad internal pages login mangenge. ON hone par internal pages login par redirect honge is browser mein. Server-side enforcement database/auth credentials ke baad.</p>
-        <p className="mt-2 font-extrabold">Status: {store.gate ? "ON, login lazmi hai" : "OFF"}</p>
+        <p className="muted mt-1 text-sm">Owner order: password protection is OFF and the dashboard opens directly with no login screen. Accounts and database stay dormant. Turn this ON later only if you want login protection back in this browser.</p>
+        <p className="mt-2 font-extrabold">Status: {store.gate ? "ON, login required" : "OFF, dashboard opens directly"}</p>
         <button className={`${btnCls} mt-3`} disabled={!store.gate && !store.accounts.some((a) => a.status === "active" && (a.role === "CEO" || a.role === "Super Admin"))}
           onClick={() => { store.saveGate(!store.gate);
             store.log("auth_gate_changed", null, `Auth gate ${!store.gate ? "ON" : "OFF"}`, "critical"); }}>

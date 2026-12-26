@@ -350,7 +350,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
   }
   function exportBackup() {
     const backup = buildBackup({ records: all, customOptions, accessGrants: grants, customModules, customFields, audit, rules });
-    downloadFile("faa-full-system-backup.json", JSON.stringify(backup, null, 2), "application/json");
+    downloadFile("avada-full-system-backup.json", JSON.stringify(backup, null, 2), "application/json");
     setNotice("Full system backup export ho gaya. Secrets aur WhatsApp token shamil nahi.");
   }
   async function importBackup(file: File) {
@@ -664,7 +664,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
           {slug === "settings" ? <RecoveryCodesSettings /> : null}
           {slug === "settings" ? <CredentialCenter /> : null}
           {slug === "settings" ? <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {[["Password Protection ON/OFF status","/accounts/"],["Super Admin account","/accounts/"],["Employee accounts","/accounts/"],["Change password","/accounts/"],["MFA / Face","/accounts/"],["Sessions / Devices","/login-security/"],["Integrations","/settings/?open=tools#workspace"],["Expand System","/settings/?open=expand#workspace"],["Backup export/import","/settings/?open=tools#workspace"],["Secure Login","/tahir/"]].map(([label,href])=>(
+            {[["Password Protection ON/OFF status","/accounts/"],["Super Admin account","/accounts/"],["Employee accounts","/accounts/"],["Change password","/accounts/"],["MFA / Face","/accounts/"],["Sessions / Devices","/login-security/"],["Integrations","/settings/?open=tools#workspace"],["Expand System","/settings/?open=expand#workspace"],["Backup export/import","/settings/?open=tools#workspace"],["Password Protection OFF","/accounts/"]].map(([label,href])=>(
               <a key={label} href={href} className="surface rounded-xl p-3 text-sm font-extrabold text-[#0e7490]">{label}</a>))}
           </div> : null}
         </div>

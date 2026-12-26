@@ -8,7 +8,8 @@
 export const ACCOUNTS_KEY = "faa-accounts-v1";
 export const SESSIONS_KEY = "faa-sessions-v1";
 export const AUTH_EVENTS_KEY = "faa-auth-events-v1";
-export const AUTH_GATE_KEY = "faa-auth-gate-v1";
+export const AUTH_GATE_KEY = "avada-auth-gate-v2";
+export const AUTH_GATE_DEFAULT = false;
 export const CURRENT_SESSION_KEY = "faa-current-session-v1";
 
 export const AUTH_ROLES = [
@@ -269,9 +270,12 @@ export function validateAccountInput(input: {
 // Logout -> internal pages redirect /tahir/. Browser-local until DB/auth.
 export const needsSuperAdminSetup = (accounts: Account[]) => accounts.length === 0;
 export function gateDecision(input: { pathname: string; accounts: Account[]; gate: boolean; sessionValid: boolean }): "setup" | "login" | "allow" {
+  // Owner order 26 Dec 2026 21:38 PKT: password protection removed.
+  // Dashboard opens directly unless the owner re-enables the gate in Accounts.
+  if (!input.gate) return "allow";
   const isLogin = input.pathname === "/tahir/" || input.pathname === "/tahir" || input.pathname === "/login/" || input.pathname === "/login";
   if (needsSuperAdminSetup(input.accounts)) return isLogin ? "allow" : "setup";
-  if (input.gate && !input.sessionValid && !isLogin) return "login";
+  if (!input.sessionValid && !isLogin) return "login";
   return "allow";
 }
 export function validateSuperAdminSetup(input: { fullName: string; email: string; username: string; password: string; confirm: string }, existing: Account[]) {

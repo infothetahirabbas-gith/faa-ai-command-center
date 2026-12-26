@@ -1,5 +1,8 @@
 # Development Status
 
+## Password Protection Removed, 26 Dec 2026 21:38 PKT
+Owner order: remove password protected login page now. Auth gate default OFF (new key avada-auth-gate-v2, old ON state ignored), root/dashboard opens directly with no login redirect and no password screen, /tahir and /login redirect to home, Secure Login nav/card removed. Accounts, database and server auth code stay dormant; Password Protection toggle remains in Accounts to re-enable later. Tests 195/195, typecheck and production build pass.
+
 ## Database + Server Auth LIVE, 26 Dec 2026 21:35 PKT
 GitHub push bd9ed994 approved and live, AUTH_SECRET generated and AUTH_URL set as sensitive production env (values never exposed), redeploy dpl_9ArszqtTGwtGGnC5dVFwSGuFAwgo. Live /api/auth: status ok, Neon PostgreSQL connected, migration 20261226_avada_central_v1, users 0 (Tahir first login creates Super Admin, no test account created), serverAuthConfigured true. Live /api/credentials v2.0.0: connected 2 (database 4 points, server-auth 2 points), notConnected 13, Gemini and WhatsApp still not_connected. Records API without login returns 401. Tests 195/195. Honest score 88/100. Remaining: Gemini key paste in browser, WhatsApp Meta consent + phone verification, other integrations/workers/face/history/load-pen evidence.
 

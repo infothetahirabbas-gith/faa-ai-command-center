@@ -21,15 +21,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     setCustomNav(loadJson<CustomModule[]>(CUSTOM_MODULES_KEY, []));
   }, [dark]);
-  // Module 28 auth gate: default OFF so the owner is never locked out.
-  // When the owner enables it in Accounts, internal pages require a valid
-  // local session in this browser. Server enforcement follows DB/auth.
+  // Owner order 26 Dec 2026 21:38 PKT: password protection removed.
+  // Dashboard opens directly, no login redirect. Accounts/database code
+  // stays dormant; the owner can re-enable the gate later in Accounts.
   const [loggedIn, setLoggedIn] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
+        const gateEnabled = loadJson<boolean>("avada-auth-gate-v2", false);
+        if (!gateEnabled) { setLoggedIn(true); setAuthChecked(true); return; }
         const accounts = loadJson<unknown[]>("faa-accounts-v1", []);
         const currentId = loadJson<string | null>("faa-current-session-v1", null);
         const sessions = loadJson<{ id: string; revoked: boolean; expiresAt: string }[]>("faa-sessions-v1", []);
@@ -62,7 +64,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       localStorage.setItem("faa-sessions-v1", JSON.stringify(sessions.map((x) => x.id === currentId ? { ...x, revoked: true } : x)));
       localStorage.setItem("faa-current-session-v1", JSON.stringify(null));
     } catch {}
-    window.location.href = "/tahir/";
+    window.location.href = "/";
   }
   const isLoginPage = pathname === "/tahir/" || pathname === "/tahir" || pathname === "/login/" || pathname === "/login";
   if (!authChecked && !isLoginPage) {
@@ -92,7 +94,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel. One Platform. Total Business Intelligence.</p>
         <nav aria-label="Main" className={`${open ? "block" : "hidden"} px-3 pb-5 lg:block`}>
-          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/tahir/", label: "Secure Login" }, { href: "/accounts/", label: "Employee Accounts" }, { href: "/login-security/", label: "Login Security" }, { href: "/performance/", label: "CEO Performance" }, { href: "/closing-reports/", label: "Daily Closing Reports" }, { href: "/awards/", label: "Awards Center" }, { href: "/my-performance/", label: "My Performance" }, { href: "/enterprise-intelligence/", label: "Enterprise Intelligence Center" }, { href: "/modules-93-120/", label: "Advanced Intelligence" }, { href: "/api-docs/", label: "API / Webhook Docs" }, { href: "/implementation/", label: "Implementation Audit" }, { href: "/settings/", label: "Settings" }].map((item) => {
+          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/accounts/", label: "Employee Accounts" }, { href: "/login-security/", label: "Login Security" }, { href: "/performance/", label: "CEO Performance" }, { href: "/closing-reports/", label: "Daily Closing Reports" }, { href: "/awards/", label: "Awards Center" }, { href: "/my-performance/", label: "My Performance" }, { href: "/enterprise-intelligence/", label: "Enterprise Intelligence Center" }, { href: "/modules-93-120/", label: "Advanced Intelligence" }, { href: "/api-docs/", label: "API / Webhook Docs" }, { href: "/implementation/", label: "Implementation Audit" }, { href: "/settings/", label: "Settings" }].map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
             return (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}
@@ -135,7 +137,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <footer className="muted px-5 pb-8 text-xs">
-          AVADA. One Platform. Total Business Intelligence. Internal system: no customer, employee or finance data is published here. Authentication and integrations are pending owner credentials and are labelled as such.
+          AVADA. One Platform. Total Business Intelligence. Internal system: no customer, employee or finance data is published here. Password protection is OFF by owner order. Accounts and database remain available in Settings.
         </footer>
       </div>
     </div>
