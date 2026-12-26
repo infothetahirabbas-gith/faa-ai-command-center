@@ -38,7 +38,7 @@ export default function ImplementationPage() {
         <label className="text-sm">Status <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-lg border px-3 py-2">
           {["ALL", "FULLY WORKING", "PARTIALLY WORKING", "BLOCKED"].map((s) => <option key={s}>{s}</option>)}
         </select></label>
-        <button onClick={exportCsv} className="rounded-lg bg-[#981b2b] px-4 py-2 font-bold text-white">Export CSV</button>
+        <button onClick={exportCsv} className="rounded-lg bg-[#0e7490] px-4 py-2 font-bold text-white">Export CSV</button>
         <button onClick={() => window.print()} className="rounded-lg border px-4 py-2 font-bold">Print / PDF</button>
       </div>
       <p className="mt-3 text-sm" role="status">Showing {items.length} modules</p>

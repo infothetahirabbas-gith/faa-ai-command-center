@@ -13,7 +13,7 @@ import {
 import { loadJson, saveJson } from "@/lib/local";
 
 const inputCls = "surface mt-1 w-full rounded-xl px-3 py-2.5";
-const btnCls = "rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50";
+const btnCls = "rounded-full bg-[#0e7490] px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50";
 const ghostCls = "surface rounded-full px-4 py-2 text-sm font-bold";
 
 function useAuthStore() {
@@ -148,7 +148,7 @@ export function RecoveryCodesSettings() {
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "faa-recovery-codes.txt"; a.click();
   };
   return (
-    <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Recovery codes">
+    <div className="mt-5 rounded-2xl border-2 border-[#0e7490] p-5" aria-label="Recovery codes">
       <h3 className="text-lg font-extrabold">Recovery codes</h3>
       <p className="muted mt-1 text-sm">Copy or download these codes and keep them in a safe place. They help you recover your account. Dismiss this panel only after saving them.</p>
       <p className="mt-3 break-all font-mono text-sm font-bold">{codes.join("  ")}</p>
@@ -247,12 +247,12 @@ export function AccountsPanel() {
   return (
     <section className="space-y-6" aria-label="Account management">
       <header>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Module 28</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">Module 28</p>
         <h1 className="mt-1 text-3xl font-extrabold">Employee Accounts aur Access</h1>
         <p className="muted mt-2 max-w-3xl text-sm">CEO/administrator accounts banata hai, public registration band hai. Accounts browser-local vault mein hain jab tak database/auth server connect na ho. Password salted hash mein save hota hai, plain text kabhi nahi.</p>
       </header>
 
-      <div className="surface rounded-3xl border-2 border-[#981b2b] p-5">
+      <div className="surface rounded-3xl border-2 border-[#0e7490] p-5">
         <h2 className="text-xl font-extrabold">Password protection (auth gate)</h2>
         <p className="muted mt-1 text-sm">Super Admin setup karte hi ye khud ON ho jati hai. Logout ke baad internal pages login mangenge. ON hone par internal pages login par redirect honge is browser mein. Server-side enforcement database/auth credentials ke baad.</p>
         <p className="mt-2 font-extrabold">Status: {store.gate ? "ON, login lazmi hai" : "OFF"}</p>
@@ -349,7 +349,7 @@ export function LoginSecurityPanel() {
   return (
     <section className="space-y-6" aria-label="Login security dashboard">
       <header>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Module 28, Cybersecurity Guardian</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">Module 28, Cybersecurity Guardian</p>
         <h1 className="mt-1 text-3xl font-extrabold">Login Security Dashboard</h1>
         <p className="muted mt-2 text-sm">Tamam numbers asal local auth records se hain. Server login history database/auth connect hone par yahi dashboard dikhayega.</p>
       </header>
@@ -386,7 +386,7 @@ export function LoginSecurityPanel() {
         <h2 className="text-xl font-extrabold">Suspicious login aur auth events</h2>
         {store.accounts.map((a) => {
           const signals = suspiciousSignals(store.events, a.id);
-          return signals.length ? <p key={a.id} className="mt-2 font-bold text-[#981b2b]">
+          return signals.length ? <p key={a.id} className="mt-2 font-bold text-[#0e7490]">
             {a.fullName}: {signals.join(", ")}. Guardian action: rate limit, temporary lock, admin ko alert.</p> : null;
         })}
         <ul className="mt-3 space-y-2 text-sm">

@@ -11,7 +11,7 @@ export function KpiCard({ label, value = "0", note = "Source: entered/imported r
   return (
     <article className="surface fade-up rounded-2xl p-4">
       {href ? <a href={href} aria-label={`${label} filtered list dekhein`}>{body}</a> : body}
-      {cta ? <a href={actionHref ?? href} className="mt-2 inline-block text-xs font-extrabold text-[#981b2b]">{cta} →</a> : null}
+      {cta ? <a href={actionHref ?? href} className="mt-2 inline-block text-xs font-extrabold text-[#0e7490]">{cta} →</a> : null}
     </article>
   );
 }
@@ -22,7 +22,7 @@ export function EmptyState({ title, body, href, cta }: { title: string; body: st
       <h2 className="text-lg font-extrabold">{title}</h2>
       <p className="muted mx-auto mt-2 max-w-2xl text-sm">{body}</p>
       {href && cta ? (
-        <Link href={href} className="mt-4 inline-block rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white">{cta}</Link>
+        <Link href={href} className="mt-4 inline-block rounded-full bg-[#0e7490] px-5 py-2.5 text-sm font-bold text-white">{cta}</Link>
       ) : null}
     </section>
   );

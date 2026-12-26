@@ -1,5 +1,6 @@
 "use client";
 import EnterprisePanel from "@/components/EnterprisePanel";
+import DashboardCharts from "@/components/DashboardCharts";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KpiCard, EmptyState, Freshness } from "@/components/ui";
@@ -34,45 +35,45 @@ export default function Dashboard() {
   const alerts = useMemo(() => deriveNotifications(records, []), [records]);
   return (
     <div className="space-y-8">
-      <section className="fade-up rounded-3xl border-2 border-[#981b2b] p-6" aria-label="New all in one system">
+      <section className="fade-up rounded-3xl border-2 border-[#0e7490] p-6" aria-label="Executive command center">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v1.2 Modules 26-120 Enterprise Intelligence, Knowledge Graph, Maturity</span>
-          <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Updated 26 Dec 2026</span>
-          <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</span>
+          <span className="rounded-full bg-[#0e7490] px-4 py-1.5 text-sm font-extrabold text-white">Fly Aviation Travel</span>
+          <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Your Company. Your Data. Your AI.</span>
+          <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">Executive Dashboard</span>
         </div>
         <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">FAA AI Command Center</h1>
-        <p className="mt-3 text-lg font-bold">Assalam o Alaikum Tahir, naya All in One system live hai. Assistant hamesha Roman Urdu mein baat karega aur voice mein jawab dega. Neeche har naya option pehli screen par hai, tab dhundna nahi parega.</p>
+        <p className="mt-3 text-lg font-bold">Executive intelligence for every department. One secure command center for people, customers, sales, finance and operations, with verified data and clear decisions.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick actions">
           {[
-            ["Voice Agent (Urdu)", "Bolain, Urdu mein voice jawab milega", "/assistant/#voice-agent"],
-            ["Connect WhatsApp + Unread", "WhatsApp connect, unread msgs, reply approval", "/whatsapp/?open=connect#connect-whatsapp"],
-            ["Email Unread", "Unread emails, reply approval ke baad", "/communication/?open=email#inbox-agent"],
-            ["Add Employee / GM / Super Admin", "Employee, GM aur Super Admin add karein", "/employees/?open=create#workspace"],
-            ["Give Access by Email / WhatsApp", "Kisi ko bhi, kisi aik cheez ka access dein", "/settings/?open=access#workspace"],
-            ["Expand System", "Custom module aur fields khud add karein", "/settings/?open=expand#workspace"],
-            ["Company Memory, dono sites", "flyaviationtravel.com aur faatravel.vercel.app se trained", "/knowledge/?open=memory#company-memory"],
-            ["AI Analysis (Google AI Studio)", "Har module ke data ka accurate analysis", "/intelligence/?open=ai#workspace"],
-            ["Calling, Assigned Employee", "Har call par employee / GM assign karein", "/calling/?open=create#workspace"],
-            ["Sales, sara data", "Totals, received, pending, Show all", "/sales/?open=records#workspace"],
-            ["Har module ka data", "23 modules, add / remove / export", "/reports/?open=records#workspace"],
-            ["Access aur Security", "Super Admin, permissions, revoke", "/security/?open=access#workspace"],
-            ["AI Agents, 10 Agents", "Chief, Security, Health, Self-Healing, Website, Database", "/ai-agents/"],
-            ["Executive Intelligence ML", "Forecast, recommendations, opportunities, advisor", "/executive-intelligence/"],
-            ["Departments A-J", "Marketing se Management, custom department bhi", "/departments/"],
-            ["Google Reviews", "Sentiment, draft reply approval, fake review kabhi nahi", "/reviews/"],
-            ["Secure Login", "Email/username, password, MFA, face option", "/tahir/"],
-            ["Employee Accounts", "CEO account, invite, suspend, MFA, face enroll", "/accounts/"],
-            ["Login Security", "Failed logins, sessions, devices, incidents", "/login-security/"],
-            ["Password Protection", "Auth gate ON/OFF, pehle CEO account banayein", "/accounts/"],
-            ["CEO Performance Dashboard", "Closing reports, verification, rankings, drill-down", "/performance/"],
-            ["End My Workday", "Daily closing report CEO ko submit karein", "/closing-reports/"],
-            ["Awards Center", "Month, 3 Months, 6 Months, Employee of the Year", "/awards/"],
-            ["My Performance", "Apna score, strengths, weaknesses, AI coach", "/my-performance/"],
-            ["Modules 26-120 Intelligence", "Knowledge Graph, Events, Payroll, Assets, Contracts, Maturity, sab all in one", "/enterprise-intelligence/"],
-            ["Settings", "Password protection, Super Admin, accounts, MFA, sessions, integrations, expand, backup", "/settings/"],
+            ["Voice Assistant", "Speak naturally and receive a clear spoken answer", "/assistant/#voice-agent"],
+            ["WhatsApp Command", "Conversations, unread messages and approved replies", "/whatsapp/?open=connect#connect-whatsapp"],
+            ["Email Intelligence", "Important mail, summaries and approved replies", "/communication/?open=email#inbox-agent"],
+            ["People and Leadership", "Employees, managers and administrators in one place", "/employees/?open=create#workspace"],
+            ["Access Management", "Precise access for the right person, nothing more", "/settings/?open=access#workspace"],
+            ["Expand the System", "Add custom workspaces and fields as the company grows", "/settings/?open=expand#workspace"],
+            ["Company Memory", "Trusted knowledge from official company sources", "/knowledge/?open=memory#company-memory"],
+            ["AI Analysis", "Accurate analysis grounded in company records", "/intelligence/?open=ai#workspace"],
+            ["Calling Center", "Every call assigned, tracked and accountable", "/calling/?open=create#workspace"],
+            ["Sales Intelligence", "Revenue, collections, receivables and performance", "/sales/?open=records#workspace"],
+            ["Company Records", "Search, manage and export business records", "/reports/?open=records#workspace"],
+            ["Security and Permissions", "Roles, approvals and instant access control", "/security/?open=access#workspace"],
+            ["AI Agents", "Specialist agents working under executive control", "/ai-agents/"],
+            ["Executive Intelligence", "Forecasts, recommendations and growth opportunities", "/executive-intelligence/"],
+            ["Departments", "Every department measured with clear accountability", "/departments/"],
+            ["Customer Reviews", "Real feedback, sentiment and approved responses", "/reviews/"],
+            ["Secure Login", "Protected access for authorized people only", "/tahir/"],
+            ["Employee Accounts", "Invites, roles, verification and account control", "/accounts/"],
+            ["Login Security", "Sessions, devices and suspicious activity", "/login-security/"],
+            ["Password Protection", "Executive control over system access", "/accounts/"],
+            ["Performance Command", "Verified work, rankings and executive drill-down", "/performance/"],
+            ["Daily Closing Reports", "Accountable work submitted every day", "/closing-reports/"],
+            ["Awards Center", "Monthly, quarterly and annual recognition", "/awards/"],
+            ["My Performance", "Strengths, weaknesses and personal AI coaching", "/my-performance/"],
+            ["Enterprise Intelligence", "Knowledge, events, payroll, assets, contracts and maturity", "/enterprise-intelligence/"],
+            ["Settings", "Security, accounts, integrations, expansion and backup", "/settings/"],
           ].map(([title, body, href]) => (
-            <a key={title} href={href} className="surface rounded-2xl p-4 transition hover:border-[#981b2b]">
-              <span className="block font-extrabold text-[#981b2b]">{title}</span>
+            <a key={title} href={href} className="surface rounded-2xl p-4 transition hover:border-[#0e7490]">
+              <span className="block font-extrabold text-[#0e7490]">{title}</span>
               <span className="muted mt-1 block text-sm">{body}</span>
             </a>
           ))}
@@ -80,14 +81,16 @@ export default function Dashboard() {
         <p className="muted mt-3 max-w-3xl">
           The CEO view of Fly Aviation Travel. Ask the AI Personal Assistant instead of opening ten dashboards.
           Every number here will come from connected records through one governed KPI layer. Until sources connect,
-          cards entered records ka asal count dikhate hain, invented figures kabhi nahi.
+          cards show real entered-record counts, never invented figures.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Freshness text="Not connected. No sync has run yet." />
-          <Link href="/assistant/" className="rounded-full bg-[#981b2b] px-5 py-2 text-sm font-bold text-white">Ask: Aaj ki overall report do</Link>
+          <Link href="/assistant/" className="rounded-full bg-[#0e7490] px-5 py-2 text-sm font-bold text-white">Ask for today's company report</Link>
           <Link href="/settings/" className="surface rounded-full px-5 py-2 text-sm font-bold">Connection checklist</Link>
         </div>
       </section>
+
+      <DashboardCharts records={records} />
 
       <section aria-label="Global filters" className="surface rounded-2xl p-5">
         <h2 className="font-extrabold">Global filters</h2>
@@ -106,8 +109,8 @@ export default function Dashboard() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={() => setApplied(`Filters applied: ${FILTERS.map((f) => `${f.label} = ${filters[f.label] ?? f.options[0]}`).join(", ")}. Entered records se results calculate hote hain, real sync credentials ke baad.`)}
-            className="rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white">Apply filters</button>
+          <button onClick={() => setApplied(`Filters applied: ${FILTERS.map((f) => `${f.label} = ${filters[f.label] ?? f.options[0]}`).join(", ")}. Results are calculated from entered records. Live synchronization begins after credentials connect.`)}
+            className="rounded-full bg-[#0e7490] px-5 py-2.5 text-sm font-bold text-white">Apply filters</button>
           <button onClick={() => { setFilters({}); setApplied("Filters cleared."); }}
             className="surface rounded-full px-5 py-2.5 text-sm font-bold">Clear</button>
         </div>
@@ -158,7 +161,7 @@ export default function Dashboard() {
             <Link key={m.slug} href={`/${m.slug}/`} className="surface fade-up rounded-2xl p-5">
               <h3 className="font-extrabold">{m.nav}</h3>
               <p className="muted mt-2 text-sm">{m.purpose}</p>
-              <p className="mt-3 text-xs font-bold text-[#981b2b]">Not connected. Open module</p>
+              <p className="mt-3 text-xs font-bold text-[#0e7490]">Not connected. Open module</p>
             </Link>
           ))}
         </div>

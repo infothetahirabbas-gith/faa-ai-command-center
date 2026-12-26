@@ -33,7 +33,7 @@ import {
 type Props = { slug: string; nav: string; columns: string[]; integrations: string[] };
 const inputCls = "surface mt-1 w-full rounded-xl px-4 py-3";
 const btnCls = "surface rounded-full px-4 py-2 text-sm font-bold";
-const primaryCls = "rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white";
+const primaryCls = "rounded-full bg-[#0e7490] px-5 py-2.5 text-sm font-bold text-white";
 
 // Rich dropdown fields per module. Every select has presets plus inline
 // "Add new option"; custom options persist locally and are reused.
@@ -85,7 +85,7 @@ function OptionSelect({ label, setKey, presets, value, custom, onChange, onAddCu
           <button type="button" className={btnCls} onClick={() => setAdding(false)}>Cancel</button>
         </div>
       ) : (
-        <button type="button" className="mt-1 text-xs font-bold text-[#981b2b]" onClick={() => setAdding(true)}>+ Add new option</button>
+        <button type="button" className="mt-1 text-xs font-bold text-[#0e7490]" onClick={() => setAdding(true)}>+ Add new option</button>
       )}
     </div>
   );
@@ -564,7 +564,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
 
   const inbox = inboxItems(all);
   const inboxPanel = (
-    <div id="inbox-agent" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Inbox agent first screen">
+    <div id="inbox-agent" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#0e7490] p-5" aria-label="Inbox agent first screen">
       <h3 className="text-lg font-extrabold">Inbox Agent: WhatsApp Unread + Email Unread</h3>
       <p className="muted mt-1 text-sm">Connect WhatsApp aur Connect Email yahin pehli screen par hain. Bolain: WhatsApp unread batao, email check karo. Reply sirf aap ki approval ke baad jayega, auto-send kabhi nahi, fake unread kabhi nahi.</p>
       <p className="mt-3 rounded-xl border border-dashed p-3 text-sm font-semibold" role="status">{unreadSummary(inbox)}</p>
@@ -621,7 +621,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Workspace tabs">
           {([["records", "Records"], ["create", editingId ? "Edit record" : "Create"], ["tools", "Tools"], ["api", "API status"]] as const).map(([t, label]) => (
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-2 text-sm font-bold ${tab === t ? "bg-[#981b2b] text-white" : "surface"}`}>{label}</button>
+              className={`rounded-full px-4 py-2 text-sm font-bold ${tab === t ? "bg-[#0e7490] text-white" : "surface"}`}>{label}</button>
           ))}
         </div>
       </div>
@@ -635,7 +635,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
       </p>
       {(slug === "whatsapp" || slug === "communication") ? inboxPanel : null}
       {slug === "knowledge" ? (
-        <div id="company-memory" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Company memory first screen">
+        <div id="company-memory" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#0e7490] p-5" aria-label="Company memory first screen">
           <h3 className="text-lg font-extrabold">Company Memory, dono sites se trained</h3>
           <p className="muted mt-1 text-sm">flyaviationtravel.com aur faatravel.vercel.app se {memoryStats(memoryFacts).total} facts, har fact source ke saath. Assistant Roman Urdu mein source cite karke jawab deta hai, invent kabhi nahi.</p>
           <p className="mt-2 text-sm font-semibold">{knowledgeAnswer("company branches services contact", memoryFacts)}</p>
@@ -646,7 +646,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
         </div>
       ) : null}
       {(slug === "calling" || assignEmployee) ? (
-        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Assigned employee first screen">
+        <div className="mt-5 rounded-2xl border-2 border-[#0e7490] p-5" aria-label="Assigned employee first screen">
           <h3 className="text-lg font-extrabold">Assigned Employee: GM (General Manager) aur Super Admin included</h3>
           <p className="muted mt-1 text-sm">Har record par employee assign karein. Employee na ho to wahin Add Employee se GM, Super Admin, Manager ya koi bhi role add karke auto-select karein. Employees abhi: {employees.length}.</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -656,14 +656,14 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
         </div>
       ) : null}
       {(slug === "settings" || slug === "security") ? (
-        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Give access first screen">
+        <div className="mt-5 rounded-2xl border-2 border-[#0e7490] p-5" aria-label="Give access first screen">
           <h3 className="text-lg font-extrabold">Give Access by Email / WhatsApp + Expand System</h3>
           <p className="muted mt-1 text-sm">Kisi khaas bande ko, kisi aik module ya record ka access dein, mail ya WhatsApp se invite bhejein, pause ya revoke karein. Custom module aur fields bhi yahin se add hote hain.</p>
           <button type="button" className={`${primaryCls} mt-3`} onClick={() => { setTab("tools"); setShowAccess(true); setNotice("Give Access aur Expand System Tools mein khul gaye hain, neeche dekhein."); }}>Give Access / Expand System kholain</button>
           {slug === "settings" ? <RecoveryCodesSettings /> : null}
           {slug === "settings" ? <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {[["Password Protection ON/OFF status","/accounts/"],["Super Admin account","/accounts/"],["Employee accounts","/accounts/"],["Change password","/accounts/"],["MFA / Face","/accounts/"],["Sessions / Devices","/login-security/"],["Integrations","/settings/?open=tools#workspace"],["Expand System","/settings/?open=expand#workspace"],["Backup export/import","/settings/?open=tools#workspace"],["Secure Login","/tahir/"]].map(([label,href])=>(
-              <a key={label} href={href} className="surface rounded-xl p-3 text-sm font-extrabold text-[#981b2b]">{label}</a>))}
+              <a key={label} href={href} className="surface rounded-xl p-3 text-sm font-extrabold text-[#0e7490]">{label}</a>))}
           </div> : null}
         </div>
       ) : null}
@@ -687,7 +687,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
       {notice ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm font-semibold" role="status">{notice}
         {lastRemoved.length ? <button className={`${btnCls} ml-3`} onClick={undoRemove}>Undo remove</button> : null}</p> : null}
       {slug === "whatsapp" ? (
-        <div id="connect-whatsapp" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#981b2b] p-5">
+        <div id="connect-whatsapp" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#0e7490] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h3 className="text-lg font-extrabold">Connect WhatsApp</h3>
               <p className="muted text-sm">Status: <strong>{whatsappStatus(waConn)}</strong>{waConn ? `, ${waConn.displayName} ${waConn.number}, ${waConn.method}` : ". Official WhatsApp Business number connect karein."}</p></div>
@@ -833,7 +833,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
         </div>
       ) : null}
 
-      {showAccess && tab === "records" ? <div className="mt-6 rounded-2xl border-2 border-[#981b2b] p-5">{accessPanel}</div> : null}
+      {showAccess && tab === "records" ? <div className="mt-6 rounded-2xl border-2 border-[#0e7490] p-5">{accessPanel}</div> : null}
       {tab === "records" && showTrash ? (
         <div className="mt-6">
           <h3 className="font-extrabold">Trash, removed records ({trash.length})</h3>
@@ -855,7 +855,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="text-sm font-semibold" htmlFor={`${slug}-title`}>{slug === "employees" ? "Employee name" : "Title"}</label>
               <input id={`${slug}-title`} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} placeholder={slug === "employees" ? "Employee full name" : `New ${nav} record title`} />
-              {errors.title ? <p className="mt-1 text-sm font-semibold text-[#981b2b]">{errors.title}</p> : null}</div>
+              {errors.title ? <p className="mt-1 text-sm font-semibold text-[#0e7490]">{errors.title}</p> : null}</div>
             <OptionSelect label={slug === "bookings" ? "Booking status" : slug === "hr" ? "Attendance status" : "Status"} setKey="status" presets={statusPresets}
               value={form.status} custom={customOptions} onAddCustom={addOption}
               onChange={(v) => setForm({ ...form, status: v })} emptyLabel="Select status" />
@@ -879,14 +879,14 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
                   </select></label>
                 {employees.length === 0 ? <p className="muted mt-1 text-sm">No employees yet. Add employee below, Super Admin and GM (General Manager) roles available. No fake employees are seeded.</p> : null}
                 {form.employeeRole ? <p className="muted mt-1 text-sm">Role: {form.employeeRole}</p> : null}
-                <button type="button" className="mt-2 text-sm font-bold text-[#981b2b]" onClick={() => setShowAddEmployee(!showAddEmployee)}>+ Add employee</button>
+                <button type="button" className="mt-2 text-sm font-bold text-[#0e7490]" onClick={() => setShowAddEmployee(!showAddEmployee)}>+ Add employee</button>
                 {showAddEmployee ? (
                   <div className="surface mt-3 space-y-3 rounded-xl p-4">
                     <h3 className="font-extrabold">Add employee</h3>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div><label className="text-sm font-semibold">Employee name
                         <input value={empForm.name} onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })} className={inputCls} placeholder="Full name" /></label>
-                        {empErrors.name ? <p className="mt-1 text-sm font-semibold text-[#981b2b]">{empErrors.name}</p> : null}</div>
+                        {empErrors.name ? <p className="mt-1 text-sm font-semibold text-[#0e7490]">{empErrors.name}</p> : null}</div>
                       <OptionSelect label="Role" setKey="employeeRole" presets={EMPLOYEE_ROLES} value={empForm.role} custom={customOptions} onAddCustom={addOption}
                         onChange={(v) => setEmpForm({ ...empForm, role: v })} emptyLabel="Select role" />
                       <OptionSelect label="Branch" setKey="branch" value={empForm.branch} custom={customOptions} onAddCustom={addOption}
@@ -936,11 +936,11 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
               <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} placeholder="name@example.com" /></label></div> : null}
             <div><label className="text-sm font-semibold" htmlFor={`${slug}-value`}>{slug === "sales" ? "Amount" : "Value (amount, count, optional)"}</label>
               <input id={`${slug}-value`} value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} className={inputCls} placeholder="e.g. 50000" inputMode="decimal" />
-              {errors.value ? <p className="mt-1 text-sm font-semibold text-[#981b2b]">{errors.value}</p> : null}</div>
+              {errors.value ? <p className="mt-1 text-sm font-semibold text-[#0e7490]">{errors.value}</p> : null}</div>
           </div>
           <div><label className="text-sm font-semibold" htmlFor={`${slug}-detail`}>Detail</label>
             <textarea id={`${slug}-detail`} value={form.detail} onChange={(e) => setForm({ ...form, detail: e.target.value })} rows={4} className={inputCls} placeholder="Describe the record. No secrets." />
-            {errors.detail ? <p className="mt-1 text-sm font-semibold text-[#981b2b]">{errors.detail}</p> : null}</div>
+            {errors.detail ? <p className="mt-1 text-sm font-semibold text-[#0e7490]">{errors.detail}</p> : null}</div>
           <div className="flex gap-2">
             <button type="submit" className={primaryCls}>{editingId ? "Save changes" : "Save record"}</button>
             {editingId ? <button type="button" className={btnCls} onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel edit</button> : null}
@@ -1100,7 +1100,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
               </div>
               <div>
                 <h3 className="font-extrabold">Expand System</h3>
-                <p className="muted mt-1 text-sm">System expandable hai: custom module banayein, kisi bhi module mein custom fields add karein, integration slots connect karein, full backup export/import karein. Guide: docs/EXPANSION.md, API docs: <a className="font-bold text-[#981b2b]" href="/api-docs/">/api-docs/</a></p>
+                <p className="muted mt-1 text-sm">System expandable hai: custom module banayein, kisi bhi module mein custom fields add karein, integration slots connect karein, full backup export/import karein. Guide: docs/EXPANSION.md, API docs: <a className="font-bold text-[#0e7490]" href="/api-docs/">/api-docs/</a></p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-semibold">Custom module name<input value={moduleForm.name} onChange={(e) => setModuleForm({ ...moduleForm, name: e.target.value })} className={inputCls} placeholder="Maslan: Visa Files" /></label>
                   <label className="text-sm font-semibold">Icon
@@ -1110,7 +1110,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
                 </div>
                 <button type="button" className={`${primaryCls} mt-3`} onClick={saveCustomModule}>Add custom module</button>
                 <ul className="mt-3 space-y-2">{customModules.map((m) => (
-                  <li key={m.slug} className="surface rounded-xl px-4 py-3 text-sm"><strong>{m.icon}: {m.name}</strong> <a className="font-bold text-[#981b2b]" href={`/custom/?slug=${m.slug}`}>Open module</a></li>
+                  <li key={m.slug} className="surface rounded-xl px-4 py-3 text-sm"><strong>{m.icon}: {m.name}</strong> <a className="font-bold text-[#0e7490]" href={`/custom/?slug=${m.slug}`}>Open module</a></li>
                 ))}</ul>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-semibold">Field kis module mein
@@ -1130,8 +1130,8 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
                 <h4 className="mt-5 font-extrabold">Integration slots</h4>
                 <ul className="mt-2 space-y-2">{INTEGRATION_SLOTS.map((slot) => (
                   <li key={slot.id} className="surface rounded-xl px-4 py-3 text-sm"><strong>{slot.name}</strong>: Not connected. Server env: {slot.env.join(", ")}.
-                    {slot.id === "whatsapp" ? <> <a className="font-bold text-[#981b2b]" href="/whatsapp/?open=connect#connect-whatsapp">Connect WhatsApp</a></> : null}
-                    {slot.id === "llm" ? <> <button type="button" className="font-bold text-[#981b2b]" onClick={checkAiStatus}>Check Gemini status</button></> : null}
+                    {slot.id === "whatsapp" ? <> <a className="font-bold text-[#0e7490]" href="/whatsapp/?open=connect#connect-whatsapp">Connect WhatsApp</a></> : null}
+                    {slot.id === "llm" ? <> <button type="button" className="font-bold text-[#0e7490]" onClick={checkAiStatus}>Check Gemini status</button></> : null}
                   </li>
                 ))}</ul>
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -1143,7 +1143,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
               <div>
                 <h3 className="font-extrabold">WhatsApp connection</h3>
                 <p className="muted mt-1 text-sm">WhatsApp module mein Connect WhatsApp panel hai: number, display name, branch, assigned employee, Phone Number ID, WABA ID, token aur webhook. Status abhi: {whatsappStatus(waConn)}.</p>
-                <a href="/whatsapp/?open=connect#connect-whatsapp" className="mt-2 inline-block rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Open Connect WhatsApp</a>
+                <a href="/whatsapp/?open=connect#connect-whatsapp" className="mt-2 inline-block rounded-full bg-[#0e7490] px-4 py-2 text-sm font-bold text-white">Open Connect WhatsApp</a>
                 <button type="button" className={`${btnCls} ml-2 mt-2`} onClick={refreshMemory}>Refresh memory from website</button>
                 <p className="muted mt-1 text-xs">Company memory flyaviationtravel.com aur faatravel.vercel.app se trained hai, Knowledge Brain mein stats aur facts hain.</p>
               </div>

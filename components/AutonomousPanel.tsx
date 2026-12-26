@@ -50,12 +50,12 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
   persistRuns([...runs,{agentId:id,at:new Date().toISOString(),ok:true,detail}]);setMsg(`${id} agent run complete: ${detail}`);}
  const health=A.healthSummary(checks);
  return <div className="space-y-5">
-  <section className="rounded-3xl border-2 border-[#981b2b] p-6">
+  <section className="rounded-3xl border-2 border-[#0e7490] p-6">
    <div className="flex flex-wrap gap-2"><Badge>NEW v0.9 Autonomous AI</Badge><Badge>Module 27 ML</Badge><Badge>Roman Urdu accurate</Badge></div>
    <h1 className="mt-3 text-3xl font-extrabold">{kind==="ml"?"Executive Intelligence, ML aur AI Business Advisor":"AI Agents Command Center, Security, Health aur Self-Healing"}</h1>
    <p className="mt-2 font-semibold">Assalam o Alaikum Tahir, 10 AI agents, cybersecurity, system health, website guardian, departments, performance engine aur predictive intelligence aik jagah. Har number entered records ya real check se hai, prediction estimate hai, verified result nahi.</p>
    <div className="mt-4 flex flex-wrap gap-2">
-    <button onClick={runChecks} className="min-h-[44px] rounded-full bg-[#981b2b] px-5 py-2 font-bold text-white">System health real check chalao</button>
+    <button onClick={runChecks} className="min-h-[44px] rounded-full bg-[#0e7490] px-5 py-2 font-bold text-white">System health real check chalao</button>
     <button onClick={checkSites} className="surface min-h-[44px] rounded-full px-5 py-2 font-bold">Website links check karo</button>
     <a href="/executive-intelligence/" className="surface min-h-[44px] rounded-full px-5 py-2 font-bold">Executive Intelligence</a>
     <a href="/departments/" className="surface min-h-[44px] rounded-full px-5 py-2 font-bold">Departments A-J</a>
@@ -74,7 +74,7 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
     <p className="text-xs">Current task: {s.currentTask}. Supervisor: {A.supervisorAction(s)}</p>
     {s.activity[0]?<p className="mt-1 text-xs">Last activity: {s.activity[0].detail}</p>:null}
     <div className="mt-3 flex flex-wrap gap-2">
-     <button onClick={()=>runAgent(agent.id)} disabled={!on} className="min-h-[44px] rounded-full bg-[#981b2b] px-4 py-2 font-bold text-white disabled:opacity-40">Run now</button>
+     <button onClick={()=>runAgent(agent.id)} disabled={!on} className="min-h-[44px] rounded-full bg-[#0e7490] px-4 py-2 font-bold text-white disabled:opacity-40">Run now</button>
      <button onClick={()=>{const next={...enabled,[agent.id]:!on};setEnabled(next);saveJson(AGENT_KEY,next);}} className="surface min-h-[44px] rounded-full px-4 py-2 font-bold">{on?"Stop / Disable":"Start / Enable"}</button>
     </div></article>;})}
    </div>
@@ -85,7 +85,7 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
    <p>Rate limiting, progressive throttling, temporary block, allowlist, manual unblock, severity aur history. Single failed attempt par permanent block kabhi nahi, admin lockout protection on hai.</p>
    <label className="block font-semibold">IP address<input value={ip} onChange={e=>setIp(e.target.value)} placeholder="203.0.113.10" className="surface mt-1 w-full rounded-xl px-3 py-2.5"/></label>
    <div className="flex flex-wrap gap-2">
-    <button className="min-h-[44px] rounded-full bg-[#981b2b] px-4 py-2 font-bold text-white" onClick={()=>{if(!ip.trim())return setMsg("IP likhein pehle.");const next=[...rules.filter(r=>r.ip!==ip),{ip,kind:"block" as const,permanent:false,reason:"Temporary block by administrator",expiresAt:new Date(Date.now()+30*60000).toISOString()}];setRules(next);saveJson(IP_KEY,next);setMsg(`${ip} temporary block 30 minute, audit history mein record.`);}}>Temporary block</button>
+    <button className="min-h-[44px] rounded-full bg-[#0e7490] px-4 py-2 font-bold text-white" onClick={()=>{if(!ip.trim())return setMsg("IP likhein pehle.");const next=[...rules.filter(r=>r.ip!==ip),{ip,kind:"block" as const,permanent:false,reason:"Temporary block by administrator",expiresAt:new Date(Date.now()+30*60000).toISOString()}];setRules(next);saveJson(IP_KEY,next);setMsg(`${ip} temporary block 30 minute, audit history mein record.`);}}>Temporary block</button>
     <button className="surface min-h-[44px] rounded-full px-4 py-2 font-bold" onClick={()=>{if(!ip.trim())return;const next=[...rules.filter(r=>r.ip!==ip),{ip,kind:"allow" as const,permanent:false,reason:"Allowlisted by administrator"}];setRules(next);saveJson(IP_KEY,next);setMsg(`${ip} allowlist mein add.`);}}>Allowlist</button>
     <button className="surface min-h-[44px] rounded-full px-4 py-2 font-bold" onClick={()=>{const r=A.unblock(rules,ip,"Super Admin");setRules(r.rules);saveJson(IP_KEY,r.rules);setMsg(`${ip} unblock ho gaya, audit entry bani.`);}}>Manual unblock</button>
     <button className="surface min-h-[44px] rounded-full px-4 py-2 font-bold" onClick={()=>setMsg(A.permanentBlockAllowed(1,"",false).reason)}>Permanent block rule check</button>
@@ -110,7 +110,7 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
    <p>Category: <strong>{A.classifyWhatsApp(sample,customCats)}</strong>. Attribution: {A.attribution().source}. Routing: {A.whatsappRouting(A.classifyWhatsApp(sample,customCats),[]).department}, steps {A.whatsappRouting("Visa Enquiry",[]).steps.join(" → ")}.</p>
    <p>Follow-up schedule: {A.FOLLOWUP_SCHEDULE.map(f=>`${f.step} ${f.afterHours}h`).join(", ")}. Stop rules: response, conversion, opt-out, closed. {A.followupAllowed({responded:false,converted:false,optedOut:false,closed:false,templateApproved:true,windowOpen:false}).reason}</p>
    <div className="flex flex-wrap gap-2"><input value={catName} onChange={e=>setCatName(e.target.value)} placeholder="Custom category" className="surface rounded-xl px-3 py-2.5"/>
-   <button className="min-h-[44px] rounded-full bg-[#981b2b] px-4 py-2 font-bold text-white" onClick={()=>{if(catName.trim().length<3)return;const n=[...customCats,catName.trim()];setCustomCats(n);saveJson(CAT_KEY,n);setCatName("");}}>Add category</button></div>
+   <button className="min-h-[44px] rounded-full bg-[#0e7490] px-4 py-2 font-bold text-white" onClick={()=>{if(catName.trim().length<3)return;const n=[...customCats,catName.trim()];setCustomCats(n);saveJson(CAT_KEY,n);setCatName("");}}>Add category</button></div>
    <p>Email classification: {A.classifyEmail(sample).category}, priority {A.classifyEmail(sample).priority}. Templates approval ke baad, important emails pehle.</p>
   </Card>
 
@@ -121,7 +121,7 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
    <p>Calling entered records: {JSON.stringify(A.callingStats(records))}</p>
    <div className="grid gap-2 sm:grid-cols-2">{[...A.DEPARTMENTS.map(d=>d.name),...customDepts].map(name=>{const s=A.departmentSummary(records,name);return <a key={name} href="/departments/" className="surface rounded-xl p-3 font-semibold">{name}: {s.records} records, {s.open} open, value {s.value}</a>;})}</div>
    <div className="flex flex-wrap gap-2"><input value={deptName} onChange={e=>setDeptName(e.target.value)} placeholder="Custom department, code change baghair" className="surface rounded-xl px-3 py-2.5"/>
-   <button className="min-h-[44px] rounded-full bg-[#981b2b] px-4 py-2 font-bold text-white" onClick={()=>{if(deptName.trim().length<3)return;const n=[...customDepts,deptName.trim()];setCustomDepts(n);saveJson(DEPT_KEY,n);setDeptName("");}}>Add department</button></div>
+   <button className="min-h-[44px] rounded-full bg-[#0e7490] px-4 py-2 font-bold text-white" onClick={()=>{if(deptName.trim().length<3)return;const n=[...customDepts,deptName.trim()];setCustomDepts(n);saveJson(DEPT_KEY,n);setDeptName("");}}>Add department</button></div>
   </Card>
   </div>
 
@@ -151,7 +151,7 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
    </article>)}
    <p>Opportunities: {A.opportunities(records).length?A.opportunities(records).map(o=>`${o.opportunity} (${o.evidence}, ${o.priority})`).join("; "):"Entered service records aane par opportunity discovery evidence ke sath dikhegi."}</p>
    <p>Advisor sawal: {A.ADVISOR_QUESTIONS.join(" ")}</p>
-   <a href="/assistant/" className="inline-block min-h-[44px] rounded-full bg-[#981b2b] px-5 py-2 font-bold text-white">Jarvis se Urdu mein poochein</a>
+   <a href="/assistant/" className="inline-block min-h-[44px] rounded-full bg-[#0e7490] px-5 py-2 font-bold text-white">Jarvis se Urdu mein poochein</a>
   </Card>
 
   <div className="grid gap-5 lg:grid-cols-2">
@@ -162,7 +162,7 @@ export default function AutonomousPanel({kind="agents"}:{kind?:string}){
    <p>Python service ai-service FastAPI scaffold repo mein hai, Vercel par deployed claim nahi. Deep learning pretrained model tab jab real data aur provider ready ho, simple model behtar ho to wahi use hoga.</p>
   </Card>
   <Card title="Integration settings, 11 integrations honest status">
-   <ul className="space-y-2">{A.INTEGRATIONS_11.map(name=>{const s=A.integrationStatus(name,false);return <li key={name}><strong>{name}</strong>: {s.status}, auth {s.auth}, last sync none, webhook {s.webhook}, permissions {s.permissions}. <a className="font-bold text-[#981b2b]" href="/settings/?open=access#workspace">Connect settings</a></li>;})}</ul>
+   <ul className="space-y-2">{A.INTEGRATIONS_11.map(name=>{const s=A.integrationStatus(name,false);return <li key={name}><strong>{name}</strong>: {s.status}, auth {s.auth}, last sync none, webhook {s.webhook}, permissions {s.permissions}. <a className="font-bold text-[#0e7490]" href="/settings/?open=access#workspace">Connect settings</a></li>;})}</ul>
   </Card>
   </div>
  </div>;

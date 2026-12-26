@@ -58,7 +58,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-8" aria-label="Secure login only">{children}</main>;
   }
   if (!loggedIn) {
-    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/tahir/" className="mt-4 inline-block rounded-full bg-[#981b2b] px-6 py-3 text-sm font-extrabold text-white">Log in</a></div></main>;
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/tahir/" className="mt-4 inline-block rounded-full bg-[#0e7490] px-6 py-3 text-sm font-extrabold text-white">Log in</a></div></main>;
   }
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
@@ -78,11 +78,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel, AI Business Operating System (FAA AI OS). 23 modules, Phase 1 core plus backend architecture.</p>
         <nav aria-label="Main" className={`${open ? "block" : "hidden"} px-3 pb-5 lg:block`}>
-          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments A-J" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence ML" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/tahir/", label: "Secure Login" }, { href: "/accounts/", label: "Employee Accounts" }, { href: "/login-security/", label: "Login Security" }, { href: "/performance/", label: "CEO Performance" }, { href: "/closing-reports/", label: "Daily Closing Reports" }, { href: "/awards/", label: "Awards Center" }, { href: "/my-performance/", label: "My Performance" }, { href: "/enterprise-intelligence/", label: "Modules 26-120 Intelligence" }, { href: "/modules-93-120/", label: "Modules 93-120" }, { href: "/api-docs/", label: "API / Webhook Docs" }, { href: "/implementation/", label: "Implementation Audit" }, { href: "/settings/", label: "Settings" }].map((item) => {
+          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/ai-agents/", label: "AI Agents Command Center" }, { href: "/security-center/", label: "Security Center" }, { href: "/system-health/", label: "System Health" }, { href: "/departments/", label: "Departments" }, { href: "/reviews/", label: "Google Reviews" }, { href: "/executive-intelligence/", label: "Executive Intelligence" }, { href: "/enterprise/", label: "Enterprise Intelligence" }, { href: "/briefing/", label: "CEO Daily Briefing" }, { href: "/approvals/", label: "CEO Approval Center" }, { href: "/travel-ops/", label: "Travel Operations" }, { href: "/finance-ledger/", label: "Finance Ledger" }, { href: "/data-quality/", label: "Data Quality Center" }, { href: "/customer-portal/", label: "Customer Portal" }, { href: "/emergency/", label: "Emergency Center" }, { href: "/compliance/", label: "Legal and Compliance" }, { href: "/qa-center/", label: "E2E QA Center" }, { href: "/tahir/", label: "Secure Login" }, { href: "/accounts/", label: "Employee Accounts" }, { href: "/login-security/", label: "Login Security" }, { href: "/performance/", label: "CEO Performance" }, { href: "/closing-reports/", label: "Daily Closing Reports" }, { href: "/awards/", label: "Awards Center" }, { href: "/my-performance/", label: "My Performance" }, { href: "/enterprise-intelligence/", label: "Enterprise Intelligence Center" }, { href: "/modules-93-120/", label: "Advanced Intelligence" }, { href: "/api-docs/", label: "API / Webhook Docs" }, { href: "/implementation/", label: "Implementation Audit" }, { href: "/settings/", label: "Settings" }].map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
             return (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}
-                className={`mb-1 block rounded-xl px-3 py-2.5 text-sm font-semibold ${active ? "bg-[#981b2b] text-white" : "text-white/80 hover:bg-white/10"}`}>
+                className={`mb-1 block rounded-xl px-3 py-2.5 text-sm font-semibold ${active ? "bg-[#0e7490] text-white" : "text-white/80 hover:bg-white/10"}`}>
                 {item.label}
               </Link>
             );
@@ -97,15 +97,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <Link href="/search/" className="surface rounded-full px-4 py-2 text-sm font-bold">Global Search</Link>
-            <Link href="/assistant/" className="rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Ask the AI Assistant</Link>
+            <Link href="/assistant/" className="rounded-full bg-[#0e7490] px-4 py-2 text-sm font-bold text-white">Ask the AI Assistant</Link>
             <details className="relative"><summary className="surface cursor-pointer list-none rounded-full px-4 py-2 text-sm font-bold">Profile</summary>
               <div className="surface absolute right-0 z-30 mt-2 w-56 rounded-2xl p-2 shadow-xl">
                 <Link href="/my-performance/" className="block rounded-xl px-3 py-2 text-sm font-bold">My Performance</Link>
                 <Link href="/accounts/" className="block rounded-xl px-3 py-2 text-sm font-bold">Super Admin / Accounts</Link>
                 <Link href="/login-security/" className="block rounded-xl px-3 py-2 text-sm font-bold">Sessions / Security</Link>
-                <Link href="/settings/" className="block rounded-xl px-3 py-2 text-sm font-extrabold text-[#981b2b]">Settings</Link>
+                <Link href="/settings/" className="block rounded-xl px-3 py-2 text-sm font-extrabold text-[#0e7490]">Settings</Link>
               </div></details>
-            {loggedIn ? <button onClick={logout} className="rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Logout</button> : null}
+            {loggedIn ? <button onClick={logout} className="rounded-full bg-[#0e7490] px-4 py-2 text-sm font-bold text-white">Logout</button> : null}
             <button onClick={() => setDark(!dark)} className="surface rounded-full px-4 py-2 text-sm font-bold" aria-label="Toggle dark and light theme">
               {dark ? "Light" : "Dark"}
             </button>
@@ -113,11 +113,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="mx-auto max-w-[1400px] px-5 py-6">{children}</main>
         {pathname !== "/assistant/" ? (
-          <Link href="/assistant/" aria-label="Open AI Personal Assistant" className="fixed bottom-24 right-4 z-20 rounded-full bg-[#981b2b] px-5 py-3 text-sm font-extrabold text-white shadow-xl lg:bottom-5 lg:right-5">Ask AI</Link>
+          <Link href="/assistant/" aria-label="Open AI Personal Assistant" className="fixed bottom-24 right-4 z-20 rounded-full bg-[#0e7490] px-5 py-3 text-sm font-extrabold text-white shadow-xl lg:bottom-5 lg:right-5">Ask AI</Link>
         ) : null}
         <nav aria-label="Mobile" className="surface fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-x-0 border-b-0 text-center text-[11px] font-extrabold lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           {[["/", "Home"], ["/assistant/", "Voice AI"], ["/leads/", "Leads"], ["/sales/", "Sales"], ["/settings/", "More / Settings"]].map(([href, label]) => (
-            <Link key={href} href={href} className={`flex min-h-[56px] items-center justify-center px-1 py-2 ${pathname === href ? "text-[#981b2b]" : ""}`}>{label}</Link>
+            <Link key={href} href={href} className={`flex min-h-[56px] items-center justify-center px-1 py-2 ${pathname === href ? "text-[#0e7490]" : ""}`}>{label}</Link>
           ))}
         </nav>
         <footer className="muted px-5 pb-8 text-xs">

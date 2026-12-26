@@ -7,7 +7,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   return <section className="surface rounded-2xl p-5"><h2 className="text-xl font-extrabold">{title}</h2><div className="mt-3 space-y-3 text-sm">{children}</div></section>;
 }
 const inp = "surface w-full rounded-xl px-3 py-2.5";
-const btn = "rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white";
+const btn = "rounded-full bg-[#0e7490] px-5 py-2.5 text-sm font-bold text-white";
 const btn2 = "surface rounded-full px-5 py-2.5 text-sm font-bold";
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -59,8 +59,8 @@ export default function PerformancePanel({ kind = "performance" }: { kind?: stri
 
   return (
     <div className="space-y-6">
-      <section className="fade-up rounded-3xl border-2 border-[#981b2b] p-6">
-        <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v1.1 Employee Performance Intelligence</span>
+      <section className="fade-up rounded-3xl border-2 border-[#0e7490] p-6">
+        <span className="rounded-full bg-[#0e7490] px-4 py-1.5 text-sm font-extrabold text-white">NEW v1.1 Employee Performance Intelligence</span>
         <h1 className="mt-3 text-3xl font-extrabold">{kind === "awards" ? "Awards Center" : kind === "closing" ? "Daily Closing Reports, CEO Dashboard" : kind === "my" ? "My Performance Dashboard" : "CEO Master Performance Dashboard"}</h1>
         <p className="mt-2 font-bold">Daily sign-off, AI work verification evidence se, personal dashboard, department rankings, Employee of the Month / 3 Months / 6 Months / Year. Fake winner, fake score, fake verification kabhi nahi. Data entered records se hai, central database credentials ke baad company-wide hoga.</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -117,7 +117,7 @@ export default function PerformancePanel({ kind = "performance" }: { kind?: stri
           {filtered.length === 0 ? <p className="muted">Koi closing report nahi mili. Pehle End My Workday se report submit karein, fake report nahi dikhayi jayegi.</p> :
             filtered.map((r) => { const vers = P.verifyReport(r, evidence, reports); const sc = P.scoreReports([r], evidence); return (
               <div key={r.id} className="rounded-2xl border p-4">
-                <button className="font-extrabold text-[#981b2b]" onClick={() => setDrill(drill === r.id ? "" : r.id)}>{r.employee} ({r.department}) {r.date}, score {sc.total}/100, completed {r.completed}/{r.assigned}, pending {r.notCompleted}{r.critical ? ", CRITICAL" : ""}</button>
+                <button className="font-extrabold text-[#0e7490]" onClick={() => setDrill(drill === r.id ? "" : r.id)}>{r.employee} ({r.department}) {r.date}, score {sc.total}/100, completed {r.completed}/{r.assigned}, pending {r.notCompleted}{r.critical ? ", CRITICAL" : ""}</button>
                 <p className="muted">Manager {r.manager || "not entered"}, designation {r.designation || "not entered"}, bookings {r.bookings}, revenue PKR {r.revenue}, follow-ups {r.followups}. Pending: {r.pendingWhat || "none entered"} Next: {r.pendingNext || "none entered"}</p>
                 {vers.map((v) => <p key={v.claimId}><strong>{v.claim}: {v.status}</strong> confidence {v.confidence}%. {v.reason} Next: {v.nextAction}{v.flags.length ? ` Flags: ${v.flags.join("; ")}` : ""}</p>)}
                 {drill === r.id && <div className="mt-2 rounded-xl border border-dashed p-3"><p><strong>Drill-down Company, Department, Employee, Task, Evidence:</strong> {r.department} / {r.employee} / claims {r.claims.length}</p>
@@ -158,7 +158,7 @@ export default function PerformancePanel({ kind = "performance" }: { kind?: stri
           <p className="muted">Period: {P.periodRange(period).label} ({P.periodRange(period).start} to {P.periodRange(period).end}). Provisional ranking hai, final award manager approval ke baad. Winner invent nahi hota.</p>
           {ranks.length === 0 ? <p className="muted">Is period mein koi closing report nahi, is liye koi winner nahi dikhaya gaya.</p> : <>
             <div className="grid gap-3 sm:grid-cols-3">{ranks.slice(0, 3).map((r, i) => (
-              <div key={r.employee} className="rounded-2xl border-2 border-[#981b2b] p-4 text-center">
+              <div key={r.employee} className="rounded-2xl border-2 border-[#0e7490] p-4 text-center">
                 <p className="text-3xl font-extrabold">{i + 1}</p><p className="font-extrabold">{r.employee}</p>
                 <p className="muted">{r.designation || "Designation not entered"}, {r.department}</p>
                 <p className="text-xl font-extrabold">{r.score}/100</p><p className="muted">{r.explanation}</p>

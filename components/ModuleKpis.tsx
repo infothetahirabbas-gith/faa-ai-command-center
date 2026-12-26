@@ -26,7 +26,7 @@ export default function ModuleKpis({ slug, kpis }: { slug: string; kpis: string[
       <p className="font-extrabold">📊 Entered data chart, {slug} ({mine.length} records)</p>
       {mine.length === 0 ? (<>
         <p className="muted mt-2 text-sm">Abhi chart khaali hai kyun ke records 0 hain. Record add ya import karein, chart khud ban jayega. Fake chart nahi dikhaya jata.</p>
-        <a href={action.href} className="mt-3 inline-block rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white">+ Add data karein</a>
+        <a href={action.href} className="mt-3 inline-block rounded-full bg-[#0e7490] px-5 py-2.5 text-sm font-bold text-white">+ Add data karein</a>
       </>) : statuses.map((st) => {
         const n = mine.filter((r) => r.status === st).length;
         return (<div key={st} className="mt-3">

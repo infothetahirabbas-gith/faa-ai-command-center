@@ -13,7 +13,7 @@ export default function ApiDocsPage() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">API and Webhooks</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">API and Webhooks</p>
         <h1 className="mt-2 text-3xl font-extrabold">API / Webhook Docs</h1>
         <p className="muted mt-2 max-w-3xl">Har response envelope mein status, source, freshness, lastSync, recordsAnalyzed aur missingSources hota hai. Secrets kabhi response, export ya log mein nahi aate. Expand System guide repo docs/EXPANSION.md mein hai.</p>
       </section>

@@ -33,18 +33,18 @@ export default function EnterprisePanel({kind="enterprise"}:{kind?:string}){
  ];
  const shown=kind==="enterprise"?cards:cards.filter(c=>c[0].toLowerCase().includes(kind.toLowerCase())) .length?cards.filter(c=>c[0].toLowerCase().includes(kind.toLowerCase())):cards.slice(0,8);
  return <section className="surface rounded-3xl p-5">
-  <p className="text-xs font-extrabold uppercase tracking-widest text-[#c9a227]">NEW v0.8 Enterprise Intelligence</p>
+  <p className="text-xs font-extrabold uppercase tracking-widest text-[#c9a227]">Enterprise Intelligence</p>
   <h2 className="mt-1 text-2xl font-extrabold">Enterprise Command, accurate data ke sath</h2>
   <p className="muted mt-2 text-sm">Source: entered/imported records ({records.length}). Database, auth aur integrations credentials ke baad live honge, status saaf Not connected hai, fake data kabhi nahi. Assistant Roman Urdu mein jawab dega.</p>
   <div className="mt-4 flex flex-wrap gap-2">
-   <button className="rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white" onClick={()=>setMsg(`Briefing tayyar hai: ${brief.records} records, ${brief.leads} leads, ${brief.confirmedBookings} confirmed bookings, net profit PKR ${fin.netProfit}.`)}>Aaj ki briefing chalao</button>
+   <button className="rounded-full bg-[#0e7490] px-4 py-2 text-sm font-bold text-white" onClick={()=>setMsg(`Briefing tayyar hai: ${brief.records} records, ${brief.leads} leads, ${brief.confirmedBookings} confirmed bookings, net profit PKR ${fin.netProfit}.`)}>Aaj ki briefing chalao</button>
    <button className="surface rounded-full px-4 py-2 text-sm font-bold" onClick={()=>window.print()}>Print / PDF</button>
    <a className="surface rounded-full px-4 py-2 text-sm font-bold" href="/api/enterprise/">Enterprise API status</a>
    <a className="surface rounded-full px-4 py-2 text-sm font-bold" href="/assistant/">Voice Agent Urdu</a>
   </div>
   {msg?<p role="status" className="mt-3 rounded-xl bg-emerald-500/15 p-3 text-sm font-semibold">{msg}</p>:null}
   <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-   {shown.map(([t,d])=><article key={t} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#981b2b]/20 to-transparent p-4"><h3 className="font-extrabold">{t}</h3><p className="muted mt-2 text-sm">{d}</p></article>)}
+   {shown.map(([t,d])=><article key={t} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#0e7490]/20 to-transparent p-4"><h3 className="font-extrabold">{t}</h3><p className="muted mt-2 text-sm">{d}</p></article>)}
   </div>
  </section>;
 }

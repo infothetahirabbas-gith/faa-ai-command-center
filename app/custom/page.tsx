@@ -17,7 +17,7 @@ function CustomModulePage() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Custom Module</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">Custom Module</p>
         <h1 className="mt-2 text-3xl font-extrabold">{mod ? `${mod.icon}: ${mod.name}` : "Custom module"}</h1>
         <p className="muted mt-2">Owner-created module. Records, search, reports, dashboard aur access mein automatically shamil hai. Local workspace data jab tak database connect na ho.</p>
       </section>

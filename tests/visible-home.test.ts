@@ -1,11 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-describe("visible new system", () => {
-  it("homepage shows v1.2 quick actions in HTML source", () => {
+describe("visible executive homepage", () => {
+  it("homepage shows premium professional wording, no version or module numbers", () => {
     const page = readFileSync("app/page.tsx", "utf8");
-    for (const marker of ["NEW v1.2 Modules 26-120", "Secure Login", "Employee Accounts", "Login Security", "Voice Agent (Urdu)", "Connect WhatsApp + Unread", "Email Unread", "Add Employee / GM / Super Admin", "Give Access by Email / WhatsApp", "Expand System", "Company Memory, dono sites", "AI Analysis (Google AI Studio)", "CEO Performance Dashboard", "End My Workday", "Awards Center", "My Performance"]) {
+    for (const marker of ["FAA AI Command Center", "Fly Aviation Travel", "Your Company. Your Data. Your AI.",
+      "Executive intelligence for every department", "Secure Login", "Employee Accounts", "Login Security",
+      "Voice Assistant", "WhatsApp Command", "Email Intelligence", "People and Leadership",
+      "Access Management", "Expand the System", "Company Memory", "AI Analysis",
+      "Performance Command", "Daily Closing Reports", "Awards Center", "My Performance", "Enterprise Intelligence", "Settings"]) {
       expect(page).toContain(marker);
     }
+    expect(page).not.toContain("NEW v");
+    expect(page).not.toContain("Modules 26");
     expect(page).not.toContain("—");
   });
   it("first screen panels exist outside Tools tab", () => {

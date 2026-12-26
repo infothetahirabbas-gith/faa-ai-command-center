@@ -26,12 +26,12 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
   return (
     <div className="space-y-8">
       <section>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">{def.nav}</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">{def.nav}</p>
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{def.title}</h1>
         <p className="muted mt-3 max-w-3xl">{def.purpose}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Freshness text={def.freshness} />
-          <a href={`/${def.slug}/?open=${def.slug === "whatsapp" ? "connect" : def.slug === "communication" ? "email" : def.slug === "settings" || def.slug === "security" ? "access" : def.slug === "knowledge" ? "memory" : def.slug === "intelligence" ? "ai" : "create"}#workspace`} className="rounded-full bg-[#981b2b] px-5 py-2 text-sm font-bold text-white">{def.slug === "whatsapp" ? "Connect WhatsApp" : def.slug === "communication" ? "Connect Email + Unread" : def.slug === "settings" || def.slug === "security" ? "Give Access" : def.slug === "employees" ? "+ Add Employee / GM / Super Admin" : `+ Add / Open ${def.nav}`}</a>
+          <a href={`/${def.slug}/?open=${def.slug === "whatsapp" ? "connect" : def.slug === "communication" ? "email" : def.slug === "settings" || def.slug === "security" ? "access" : def.slug === "knowledge" ? "memory" : def.slug === "intelligence" ? "ai" : "create"}#workspace`} className="rounded-full bg-[#0e7490] px-5 py-2 text-sm font-bold text-white">{def.slug === "whatsapp" ? "Connect WhatsApp" : def.slug === "communication" ? "Connect Email + Unread" : def.slug === "settings" || def.slug === "security" ? "Give Access" : def.slug === "employees" ? "+ Add Employee / GM / Super Admin" : `+ Add / Open ${def.nav}`}</a>
           <Link href="/assistant/" className="surface rounded-full px-5 py-2 text-sm font-bold">Ask the AI about {def.nav}</Link>
         </div>
       </section>
@@ -79,7 +79,7 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
                 {INTEGRATIONS.map((i) => (
                   <tr key={i.id}>
                     <td className="border-b px-3 py-3"><strong>{i.name}</strong><br /><span className="muted">{i.purpose}</span></td>
-                    <td className="border-b px-3 py-3 font-bold text-[#981b2b]">Not connected</td>
+                    <td className="border-b px-3 py-3 font-bold text-[#0e7490]">Not connected</td>
                     <td className="border-b px-3 py-3">{i.lastSync}</td>
                     <td className="border-b px-3 py-3"><code className="text-xs">{i.envVars.join(", ")}</code></td>
                     <td className="border-b px-3 py-3">{i.ownerMustProvide}</td>

@@ -187,7 +187,7 @@ export default function AssistantPage() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">AI Personal Assistant</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#0e7490]">AI Personal Assistant</p>
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Poochain, main Roman Urdu mein perfect info dunga</h1>
         <p className="muted mt-3 max-w-3xl">
           English and Roman Urdu, voice or text, with follow-up context. Voice Agent working hai: mic, waveform, live transcription, spoken reply with stop. Answers come only from connected or entered records
@@ -200,12 +200,12 @@ export default function AssistantPage() {
       <section id="voice-agent" className="voice-sheet surface scroll-mt-24 rounded-3xl p-6 text-center">
         <div className="flex h-16 items-end justify-center gap-1.5" aria-hidden="true">
           {[0.5, 0.9, 0.65, 1, 0.7, 0.95, 0.55, 0.85, 0.6].map((h, i) => (
-            <span key={i} className={voice === "listening" || voice === "speaking" ? "wave-bar w-2 rounded-full bg-[#981b2b]" : "w-2 rounded-full bg-[#c9a227]"}
+            <span key={i} className={voice === "listening" || voice === "speaking" ? "wave-bar w-2 rounded-full bg-[#0e7490]" : "w-2 rounded-full bg-[#c9a227]"}
               style={{ height: `${h * 56}px`, animationDelay: `${i * 0.09}s` }} />
           ))}
         </div>
         <button onClick={toggleMic} aria-label={voice === "listening" ? "Stop listening" : "Start voice command"}
-          className={`${voice === "listening" ? "listening" : ""} mt-4 h-24 w-24 rounded-full bg-[#981b2b] text-sm font-extrabold text-white shadow-xl`}>
+          className={`${voice === "listening" ? "listening" : ""} mt-4 h-24 w-24 rounded-full bg-[#0e7490] text-sm font-extrabold text-white shadow-xl`}>
           {voice === "listening" ? "STOP" : "MIC"}
         </button>
         <p className="mt-4 font-bold" aria-live="polite">Voice Agent: {stateLabel[voice]}</p>
@@ -250,7 +250,7 @@ export default function AssistantPage() {
       <section aria-label="Conversation" className="space-y-3">
         <h2 className="text-xl font-extrabold">Conversation</h2>
         {turns.map((t, i) => (
-          <article key={i} className={`surface fade-up max-w-3xl rounded-2xl p-5 ${t.role === "ceo" ? "ml-auto border-[#981b2b]" : ""}`}>
+          <article key={i} className={`surface fade-up max-w-3xl rounded-2xl p-5 ${t.role === "ceo" ? "ml-auto border-[#0e7490]" : ""}`}>
             <p className="muted text-xs font-extrabold uppercase tracking-wide">{t.role === "ceo" ? "CEO" : "FAA AI Assistant"}</p>
             <p className="mt-2">{t.text}</p>
             {t.intent ? (
@@ -265,7 +265,7 @@ export default function AssistantPage() {
                   <p className="mt-2"><strong>Action proposal:</strong> {t.intent.action}. Approval level: {t.intent.approvalLevel}. Executable: no, database and source systems are not connected. Nothing was changed and no success is claimed.</p>
                 ) : null}
                 <p className="mt-3 flex flex-wrap gap-2">
-                  <Link href={t.intent.moduleHref} className="rounded-full bg-[#981b2b] px-4 py-2 font-bold text-white">Open {t.intent.module}</Link>
+                  <Link href={t.intent.moduleHref} className="rounded-full bg-[#0e7490] px-4 py-2 font-bold text-white">Open {t.intent.module}</Link>
                   <Link href="/settings/" className="surface rounded-full px-4 py-2 font-bold">Connect in Settings</Link>
                 </p>
               </div>
