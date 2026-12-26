@@ -3,7 +3,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { parseIntent, answerFor, QUICK_COMMANDS, type Intent } from "@/lib/intent";
 import { Freshness } from "@/components/ui";
-import { RECORDS_KEY, assistantLocalAnswer, loadJson, migrateDrafts, type LocalRecord } from "@/lib/local";
+import {
+  RECORDS_KEY, activeRecords, assistantLocalAnswer, buildAnalysisSummary, computeSalesTotals,
+  createEmployeeRecord, globalSearch, loadJson, migrateDrafts, removeRecords, saveJson, type LocalRecord,
+} from "@/lib/local";
+import { parseVoiceCommand } from "@/lib/voice";
+import { ACCESS_KEY, whoHasAccess, type AccessGrant } from "@/lib/access";
 
 type Turn = { role: "ceo" | "assistant"; text: string; intent?: Intent };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking" | "unsupported";
@@ -16,18 +21,30 @@ export default function AssistantPage() {
   const [voice, setVoice] = useState<VoiceState>("idle");
   const [transcript, setTranscript] = useState("");
   const [supported, setSupported] = useState<boolean | null>(null);
+  const [lang, setLang] = useState("en-PK");
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceName, setVoiceName] = useState("");
+  const [speed, setSpeed] = useState(1);
+  const [geminiOn, setGeminiOn] = useState(true);
   const recognitionRef = useRef<unknown>(null);
   const lastIntentRef = useRef<Intent | null>(null);
 
   useEffect(() => {
     const w = window as unknown as Record<string, unknown>;
     setSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+    if ("speechSynthesis" in window) {
+      const load = () => setVoices(window.speechSynthesis.getVoices());
+      load(); window.speechSynthesis.onvoiceschanged = load;
+    }
   }, []);
 
   function speak(text: string) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang; utter.rate = speed;
+    const chosen = voices.find((v) => v.name === voiceName);
+    if (chosen) utter.voice = chosen;
     utter.onstart = () => setVoice("speaking");
     utter.onend = () => setVoice("idle");
     window.speechSynthesis.speak(utter);
@@ -41,13 +58,60 @@ export default function AssistantPage() {
     const text = raw.trim();
     if (!text) return;
     setVoice("thinking");
+    const localRecords0 = migrateDrafts(loadJson<LocalRecord[]>(RECORDS_KEY, []));
+    const action = parseVoiceCommand(text);
+    let actionAnswer: string | null = null;
+    if (/(access|kis ko access|who has access)/i.test(text)) {
+      actionAnswer = whoHasAccess(loadJson<AccessGrant[]>(ACCESS_KEY, []));
+    } else if (action.kind === "open") {
+      actionAnswer = `${action.module} module khol raha hoon.`;
+      setTimeout(() => { window.location.href = action.href; }, 600);
+    } else if (action.kind === "whatsapp_unanswered") {
+      const n = activeRecords(localRecords0).filter((r) => r.module === "whatsapp" && r.status === "Unanswered").length;
+      actionAnswer = `WhatsApp unanswered entered records: ${n}. Connected WhatsApp data abhi Not connected hai, Connect WhatsApp panel WhatsApp module mein hai.`;
+    } else if (action.kind === "sales_today") {
+      const today = new Date().toISOString().slice(0, 10);
+      const t = computeSalesTotals(localRecords0.filter((r) => r.createdAt.startsWith(today)));
+      actionAnswer = t.count ? `Aaj ki sales entered records se: count ${t.count}, total ${t.totalSales}, received ${t.received}, pending ${t.pending}, refund ${t.refunded}.` : "Aaj koi sales record entered nahi. Sales module mein add ya import karein, figure invent nahi ki gayi.";
+    } else if (action.kind === "employee_report") {
+      const mine = activeRecords(localRecords0).filter((r) => (r.employee || r.owner || r.title).toLowerCase().includes(action.name.toLowerCase()));
+      actionAnswer = mine.length ? `${action.name} report: ${mine.length} entered records. Modules: ${[...new Set(mine.map((r) => r.module))].join(", ")}. Statuses: ${mine.map((r) => r.status).join(", ")}.` : `${action.name} ka koi entered record nahi mila. Employees mein Add Employee se add karein.`;
+    } else if (action.kind === "search") {
+      const found = globalSearch(localRecords0, action.query);
+      actionAnswer = found.length ? `${found.length} records mile: ${found.slice(0, 5).map((r) => `${r.title} (${r.module}, ${r.status})`).join("; ")}.` : `"${action.query}" ka koi entered record nahi mila.`;
+    } else if (action.kind === "add") {
+      if (action.name && window.confirm(`Add ${action.name} as ${action.role} in ${action.module}? Confirmation ke baad save hoga.`)) {
+        const now = new Date().toISOString();
+        const record = action.module === "employees"
+          ? createEmployeeRecord({ name: action.name, role: action.role }, String(Date.now()), now)
+          : { id: String(Date.now()), module: action.module, title: action.name, detail: `Voice agent se add kiya gaya ${action.module} record.`, status: "New", owner: "", branch: "", value: null, createdAt: now, updatedAt: now, employeeRole: action.role };
+        saveJson(RECORDS_KEY, [record, ...localRecords0]);
+        actionAnswer = `${action.name} add ho gaya ${action.module} mein as ${action.role}. Local workspace data hai.`;
+      } else actionAnswer = "Add cancel kar diya, kuch save nahi hua.";
+    } else if (action.kind === "remove") {
+      const target = activeRecords(localRecords0).find((r) => r.title.toLowerCase().includes(action.name.toLowerCase()));
+      if (!target) actionAnswer = `${action.name} naam ka entered record nahi mila, kuch remove nahi hua.`;
+      else if (window.confirm(`Remove "${target.title}" (${target.module})? Trash mein jayega, Restore available hai.`)) {
+        const out = removeRecords(localRecords0, [target.id], new Date().toISOString());
+        if (out.blocked.length) actionAnswer = `Warning: last Super Admin remove nahi ho sakta (${out.blocked.join(", ")}).`;
+        else { saveJson(RECORDS_KEY, out.records); actionAnswer = `"${target.title}" remove ho gaya Trash mein. Module ke Trash se Restore kar sakte hain.`; }
+      } else actionAnswer = "Remove cancel kar diya, kuch change nahi hua.";
+    }
     const intent = parseIntent(text, lastIntentRef.current);
     lastIntentRef.current = intent;
-    let answer = answerFor(intent);
+    let answer = actionAnswer ?? answerFor(intent);
     const localRecords = migrateDrafts(loadJson<LocalRecord[]>(RECORDS_KEY, []));
     const slug = intent.moduleHref.replace(/\//g, "") || null;
     const localAnswer = assistantLocalAnswer(slug, intent.module, localRecords);
-    if (localAnswer) answer = localAnswer;
+    if (localAnswer && !actionAnswer) answer = localAnswer;
+    if (geminiOn && !actionAnswer && /(analy|kyun|why|report|summary|trend|performance|sales|employee)/i.test(text)) {
+      try {
+        const res = await fetch("/api/ai/analyze/", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ question: text, summary: buildAnalysisSummary(localRecords), model: "gemini-2.5-flash" }) });
+        const body = await res.json();
+        if (body.data?.ok && body.data.answer) answer = body.data.answer;
+      } catch { /* honest local fallback stays */ }
+    }
     try {
       const res = await fetch("/api/assistant/", { method: "POST",
         headers: { "content-type": "application/json" },
@@ -79,7 +143,7 @@ export default function AssistantPage() {
       onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
       onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void;
     };
-    rec.lang = "en-PK";
+    rec.lang = lang;
     rec.interimResults = true;
     rec.continuous = false;
     rec.onresult = (e) => {
@@ -113,14 +177,14 @@ export default function AssistantPage() {
         <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">AI Personal Assistant</p>
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Ask, do not navigate</h1>
         <p className="muted mt-3 max-w-3xl">
-          English and Roman Urdu, voice or text, with follow-up context. Answers come only from connected records
+          English and Roman Urdu, voice or text, with follow-up context. Voice Agent working hai: mic, waveform, live transcription, spoken reply with stop. Answers come only from connected or entered records
           through governed tools with role and branch scoping and a full audit log. With nothing connected, the
           assistant says so and names the missing integration.
         </p>
         <div className="mt-4"><Freshness text="Not connected. No source synced yet." /></div>
       </section>
 
-      <section className="surface rounded-3xl p-6 text-center">
+      <section className="voice-sheet surface rounded-3xl p-6 text-center">
         <div className="flex h-16 items-end justify-center gap-1.5" aria-hidden="true">
           {[0.5, 0.9, 0.65, 1, 0.7, 0.95, 0.55, 0.85, 0.6].map((h, i) => (
             <span key={i} className={voice === "listening" || voice === "speaking" ? "wave-bar w-2 rounded-full bg-[#981b2b]" : "w-2 rounded-full bg-[#c9a227]"}
@@ -131,7 +195,22 @@ export default function AssistantPage() {
           className={`${voice === "listening" ? "listening" : ""} mt-4 h-24 w-24 rounded-full bg-[#981b2b] text-sm font-extrabold text-white shadow-xl`}>
           {voice === "listening" ? "STOP" : "MIC"}
         </button>
-        <p className="mt-4 font-bold" aria-live="polite">{stateLabel[voice]}</p>
+        <p className="mt-4 font-bold" aria-live="polite">Voice Agent: {stateLabel[voice]}</p>
+        <div className="mx-auto mt-4 flex max-w-2xl flex-wrap items-center justify-center gap-3 text-sm font-semibold">
+          <label>Language
+            <select value={lang} onChange={(e) => setLang(e.target.value)} className="surface ml-2 rounded-full px-3 py-2" aria-label="Voice language">
+              <option value="en-PK">English / Roman Urdu</option><option value="ur-PK">Urdu</option><option value="en-US">English US</option>
+            </select></label>
+          <label>Voice
+            <select value={voiceName} onChange={(e) => setVoiceName(e.target.value)} className="surface ml-2 rounded-full px-3 py-2" aria-label="Speech voice">
+              <option value="">Default voice</option>
+              {voices.map((v) => <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>)}
+            </select></label>
+          <label>Speed {speed.toFixed(1)}x
+            <input type="range" min="0.7" max="1.4" step="0.1" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="ml-2" aria-label="Speech speed" /></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={geminiOn} onChange={(e) => setGeminiOn(e.target.checked)} /> Gemini AI analysis (voice mode mein jawab bola bhi jayega)</label>
+        </div>
+        <p className="muted mx-auto mt-3 max-w-2xl text-sm">Voice commands: "Calling kholo", "Aaj ki sales do", "WhatsApp unanswered dikhao", "Ahmed ki report do", "Add employee Ahmed GM", "Search Ahmed", "Remove Ahmed" (confirmation ke baad), "Kis ko access hai?"</p>
         {supported === false && voice !== "unsupported" ? (
           <p className="muted mt-1 text-sm">Note: this browser does not support speech recognition. Text commands below work fully.</p>
         ) : null}

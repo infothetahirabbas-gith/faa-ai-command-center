@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KpiCard, EmptyState, Freshness } from "@/components/ui";
 import { MODULES } from "@/lib/modules";
-import { RECORDS_KEY, computeKpis, deriveNotifications, loadJson, migrateDrafts, rate, type LocalRecord } from "@/lib/local";
+import { RECORDS_KEY, activeRecords, computeKpis, computeSalesTotals, deriveNotifications, loadJson, migrateDrafts, rate, type LocalRecord } from "@/lib/local";
 
 const KPIS = [
   "Total leads", "Qualified leads", "Bookings", "Revenue", "Collected", "Receivables",
@@ -27,6 +27,8 @@ export default function Dashboard() {
   const [records, setRecords] = useState<LocalRecord[]>([]);
   useEffect(() => { setRecords(migrateDrafts(loadJson<LocalRecord[]>(RECORDS_KEY, []))); }, []);
   const local = useMemo(() => computeKpis(records), [records]);
+  const sales = useMemo(() => computeSalesTotals(records), [records]);
+  const active = useMemo(() => activeRecords(records), [records]);
   const alerts = useMemo(() => deriveNotifications(records, []), [records]);
   return (
     <div className="space-y-8">
@@ -79,7 +81,18 @@ export default function Dashboard() {
           <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Modules with records</p><p className="mt-1 text-2xl font-extrabold">{Object.keys(local.byModule).length}/23</p></div>
           <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Alerts from records</p><p className="mt-1 text-2xl font-extrabold">{alerts.length}</p></div>
           <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Entered conversion</p><p className="mt-1 text-lg font-extrabold">{rate((local.byStatus["Won"] ?? 0) + (local.byStatus["Confirmed"] ?? 0) + (local.byStatus["Completed"] ?? 0), local.total)}</p></div>
+          <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Sales total / received / pending</p><p className="mt-1 text-lg font-extrabold">{sales.count ? `${sales.totalSales} / ${sales.received} / ${sales.pending}` : "No sales data yet"}</p></div>
         </div>
+        <h3 className="mt-5 font-extrabold">All modules data, entered records count</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {MODULES.map((m) => (
+            <a key={m.slug} href={`/${m.slug}/`} className="surface rounded-xl px-4 py-3 text-sm font-semibold">
+              {m.nav}: <strong>{active.filter((r) => r.module === m.slug).length}</strong> records
+            </a>
+          ))}
+          <a href="/assistant/" className="surface rounded-xl px-4 py-3 text-sm font-semibold">AI Assistant: voice + Gemini analysis</a>
+        </div>
+        <p className="muted mt-3 text-xs">Removed records Trash mein hain aur totals, reports, search aur assistant se bahar hain. Connected company data credentials ke baad aayega, invent nahi hota.</p>
       </section>
 
       <section aria-label="Key performance indicators">

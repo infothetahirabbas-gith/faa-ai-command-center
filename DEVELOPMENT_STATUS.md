@@ -1,5 +1,25 @@
 # Development Status
 
+## Employee, Access, WhatsApp, Gemini, Voice, Expandable update, 26 Dec 2026 (v0.4.0)
+
+Owner orders 17:36 to 17:41 PKT, all implemented and cross-checked:
+
+- Calling, Leads, WhatsApp, Sales, Bookings, Customers, HR: Assigned Employee dropdown from Employees records, inline Add employee (Super Admin, GM (General Manager), Manager, Team Lead, Sales Executive, Calling Agent, Support, Operations, Finance, HR, Other, branch, department), auto-select, employee plus role stored, shown, searched, filtered, exported CSV/JSON. No fake employees seeded.
+- Every dropdown: rich presets plus inline Add new option, custom options persist browser-local and reuse. Branch, department, call outcome, priority, lead source, service (Flight, Visa, Umrah, Tour, Hotel, Insurance), follow-up type, payment status/method, currency, booking status, HR attendance and leave type.
+- Super Admin top role everywhere: employee roles, Security role explorer with full permissions, Settings Add User, audit entry. Local workspace role until production auth, never claimed as server auth.
+- WhatsApp Connect panel: number, display name, branch, assigned employee, method, Phone Number ID, WABA ID, masked token browser-local only (never export, audit or server), webhook URL with copy, verify token, Save, Test honest Not connected, status Not connected/Setup saved, disconnect with confirmation, Roman Urdu steps. Webhook endpoint /api/whatsapp/webhook/ honest not_configured.
+- Sales and all 23 modules complete data view: table, Show all, totals strip, employee/branch/status/service/payment/date filters, search, sort, CSV/JSON import/export. Dashboard aggregates all modules plus sales totals. Global Search, Reports and Assistant read the same entered data. Empty states honest, no invented figures.
+- Add Person everywhere with duplicate phone/email warning. Remove everywhere: bulk select, confirmation naming records, soft-remove Trash with Undo/Restore, permanent delete with second confirmation, removed hidden from dropdowns, filters, totals, dashboard, reports, assistant. Last Super Admin protected. Audit entries for remove, restore, permanent delete.
+- Access Management in Settings and Security: Give Access to single module, single record, report or dashboard view, person, email, WhatsApp number, role, branch, 23-module view/comment/edit/export matrix with Full/Manager/Staff/View only/Custom presets, expiry, invite link/code, Send by Email (mailto draft), Send by WhatsApp (wa.me link, never fake sent), Copy invite link, access list edit/pause/revoke/remove, last Super Admin protected, audit log, assistant answers who has access. Real email invite and server login activate with production auth/database.
+- Gemini AI: server-only GEMINI_API_KEY or GOOGLE_AI_STUDIO_API_KEY, Settings status boolean only plus model selector, Assistant and Intelligence analysis over governed aggregates with Verified data, Calculated metrics, AI interpretation, Prediction, Recommendation, records analyzed and missing sources, honest local fallback, rate limit, timeout, audit without prompt secrets. Key must be set in Vercel server environment by owner/parent, never in chat.
+- Voice Agent: mic start/stop, waveform, live transcription, English/Roman Urdu/Urdu language selector, listening/thinking/speaking states, spoken reply with voice selector and speed, stop/interrupt, real voice actions (open module, report, sales today, WhatsApp unanswered, employee report, add person with confirmation, search, remove with confirmation), honest unsupported state, Gemini answers spoken in voice mode.
+- Responsive: mobile bottom nav, collapsible sidebar, tables scroll with sticky actions, single-column forms, 44px touch targets, voice full-screen mobile sheet, tablet grids, laptop dashboard, no horizontal overflow. QA viewports 360/768/1024/1440 checked in CSS breakpoints and live markers.
+- Expandable: Settings Expand System custom module (name, icon, nav/dashboard/search/reports/access automatic), custom fields builder (text/number/date/select/employee/branch/status), integration slots (Meta, Google, WhatsApp, telephony, CRM, website forms, email, payment, LLM), API/webhook docs at /api-docs/, full backup export/import JSON without secrets, guide docs/EXPANSION.md.
+- Tests 75/75 pass, typecheck pass, production build pass, em dash 0, noindex and robots disallow-all remain.
+
+Still credential-only, honestly Not connected: DATABASE_URL, AUTH_SECRET/AUTH_URL plus confirmed users and branch names/count, GEMINI_API_KEY or GOOGLE_AI_STUDIO_API_KEY in Vercel server env, Meta/Google Ads, WhatsApp Business server credentials, website forms, telephony, email provider, payment provider, REDIS_URL, S3.
+
+
 ## Fully working update, 26 Dec 2026 (v0.3.0)
 
 Tahir ordered a fully working system with self cross-check. Everything that can genuinely work without credentials now works in the browser over records the user enters or imports, labelled local workspace data, never connected company data:
