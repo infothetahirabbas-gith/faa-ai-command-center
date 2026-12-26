@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { parseIntent, answerFor, QUICK_COMMANDS, type Intent } from "@/lib/intent";
 import { Freshness } from "@/components/ui";
+import { RECORDS_KEY, assistantLocalAnswer, loadJson, migrateDrafts, type LocalRecord } from "@/lib/local";
 
 type Turn = { role: "ceo" | "assistant"; text: string; intent?: Intent };
 type VoiceState = "idle" | "listening" | "thinking" | "speaking" | "unsupported";
@@ -43,12 +44,16 @@ export default function AssistantPage() {
     const intent = parseIntent(text, lastIntentRef.current);
     lastIntentRef.current = intent;
     let answer = answerFor(intent);
+    const localRecords = migrateDrafts(loadJson<LocalRecord[]>(RECORDS_KEY, []));
+    const slug = intent.moduleHref.replace(/\//g, "") || null;
+    const localAnswer = assistantLocalAnswer(slug, intent.module, localRecords);
+    if (localAnswer) answer = localAnswer;
     try {
       const res = await fetch("/api/assistant/", { method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ command: text }) });
       const body = await res.json();
-      if (body?.data?.answer) answer = body.data.answer;
+      if (body?.data?.answer && !localAnswer) answer = body.data.answer;
     } catch { /* local governed answer above remains valid */ }
     setTurns((t) => [...t, { role: "ceo", text }, { role: "assistant", text: answer, intent }]);
     setInput("");

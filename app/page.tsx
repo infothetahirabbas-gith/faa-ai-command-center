@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { KpiCard, EmptyState, Freshness } from "@/components/ui";
 import { MODULES } from "@/lib/modules";
+import { RECORDS_KEY, computeKpis, deriveNotifications, loadJson, migrateDrafts, rate, type LocalRecord } from "@/lib/local";
 
 const KPIS = [
   "Total leads", "Qualified leads", "Bookings", "Revenue", "Collected", "Receivables",
@@ -23,6 +24,10 @@ const FILTERS: { label: string; options: string[] }[] = [
 export default function Dashboard() {
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [applied, setApplied] = useState("");
+  const [records, setRecords] = useState<LocalRecord[]>([]);
+  useEffect(() => { setRecords(migrateDrafts(loadJson<LocalRecord[]>(RECORDS_KEY, []))); }, []);
+  const local = useMemo(() => computeKpis(records), [records]);
+  const alerts = useMemo(() => deriveNotifications(records, []), [records]);
   return (
     <div className="space-y-8">
       <section className="fade-up">
@@ -64,6 +69,17 @@ export default function Dashboard() {
         </div>
         {applied ? <p className="mt-3 rounded-xl border border-dashed p-3 text-sm font-semibold" role="status">{applied}</p> : null}
         <p className="muted mt-3 text-xs">Filters are wired to the governed KPI layer. Branch and employee options populate from owner configuration once the database connects.</p>
+      </section>
+
+      <section aria-label="Entered records summary" className="surface rounded-2xl p-5">
+        <h2 className="font-extrabold">Working now: entered records in this browser</h2>
+        <p className="muted mt-2 text-sm">Every module workspace is fully working for records you enter or import here: CRUD, search, export, reports, automation, notifications, audit and assistant answers calculate from them immediately. Connected company sources remain Not connected until credentials are provided.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Entered records</p><p className="mt-1 text-2xl font-extrabold">{local.total}</p></div>
+          <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Modules with records</p><p className="mt-1 text-2xl font-extrabold">{Object.keys(local.byModule).length}/23</p></div>
+          <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Alerts from records</p><p className="mt-1 text-2xl font-extrabold">{alerts.length}</p></div>
+          <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Entered conversion</p><p className="mt-1 text-lg font-extrabold">{rate((local.byStatus["Won"] ?? 0) + (local.byStatus["Confirmed"] ?? 0) + (local.byStatus["Completed"] ?? 0), local.total)}</p></div>
+        </div>
       </section>
 
       <section aria-label="Key performance indicators">
