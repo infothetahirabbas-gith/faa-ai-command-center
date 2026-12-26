@@ -1,5 +1,12 @@
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/login", has: [{ type: "query", key: "setup", value: "super-admin" }], destination: "/tahir", permanent: false },
+      { source: "/login", has: [{ type: "query", key: "invite", value: "(?<invite>.*)" }], destination: "/tahir/?invite=:invite", permanent: false },
+      { source: "/login", destination: "/tahir", permanent: false },
+    ];
+  },
   async headers() {
     return [{
       source: "/:path*",

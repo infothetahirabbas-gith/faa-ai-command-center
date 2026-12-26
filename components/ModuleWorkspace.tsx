@@ -660,7 +660,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
           <p className="muted mt-1 text-sm">Kisi khaas bande ko, kisi aik module ya record ka access dein, mail ya WhatsApp se invite bhejein, pause ya revoke karein. Custom module aur fields bhi yahin se add hote hain.</p>
           <button type="button" className={`${primaryCls} mt-3`} onClick={() => { setTab("tools"); setShowAccess(true); setNotice("Give Access aur Expand System Tools mein khul gaye hain, neeche dekhein."); }}>Give Access / Expand System kholain</button>
           {slug === "settings" ? <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {[["Password Protection ON/OFF status","/accounts/"],["Super Admin account","/accounts/"],["Employee accounts","/accounts/"],["Change password","/accounts/"],["MFA / Face","/accounts/"],["Sessions / Devices","/login-security/"],["Integrations","/settings/?open=tools#workspace"],["Expand System","/settings/?open=expand#workspace"],["Backup export/import","/settings/?open=tools#workspace"],["Secure Login","/login/"]].map(([label,href])=>(
+            {[["Password Protection ON/OFF status","/accounts/"],["Super Admin account","/accounts/"],["Employee accounts","/accounts/"],["Change password","/accounts/"],["MFA / Face","/accounts/"],["Sessions / Devices","/login-security/"],["Integrations","/settings/?open=tools#workspace"],["Expand System","/settings/?open=expand#workspace"],["Backup export/import","/settings/?open=tools#workspace"],["Secure Login","/tahir/"]].map(([label,href])=>(
               <a key={label} href={href} className="surface rounded-xl p-3 text-sm font-extrabold text-[#981b2b]">{label}</a>))}
           </div> : null}
         </div>

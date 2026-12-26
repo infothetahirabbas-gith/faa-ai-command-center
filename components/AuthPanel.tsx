@@ -172,10 +172,7 @@ export function LoginPanel() {
     <section className="mx-auto w-full max-w-md" aria-label="Secure login">
       <div className="surface rounded-[2rem] border border-white/10 p-8 shadow-2xl">
         <div className="text-center">
-          <img src="/logo.svg" alt="Fly Aviation Travel logo" width={84} height={84} className="mx-auto" />
-          <p className="mt-3 text-sm font-extrabold uppercase tracking-[0.28em] text-[#c9a227]">Fly Aviation Travel</p>
-          <h1 className="mt-2 text-3xl font-extrabold">FAA AI Command Center</h1>
-          <p className="muted mt-1 text-sm font-semibold">Secure Login</p>
+          <img src="/logo.svg" alt="Fly Aviation Travel logo" width={110} height={110} className="mx-auto" />
         </div>
         {recoveryCodes.length ? (
           <div className="mt-6 space-y-3 rounded-2xl bg-[#171a21] p-4 text-white">
@@ -188,7 +185,7 @@ export function LoginPanel() {
               <a className={btnCls} href="/">Open Dashboard</a>
             </div>
           </div>
-        ) : mode === "setup" || store.accounts.length === 0 ? (
+        ) : mode === "setup" ? (
           <div className="mt-7 space-y-4">
             <h2 className="text-center text-xl font-extrabold">Create Super Admin account</h2>
             {([["fullName","Full name"],["email","Email"],["username","Username"]] as const).map(([k,label])=>(
@@ -199,7 +196,7 @@ export function LoginPanel() {
             <label className="block text-sm font-bold">Confirm password
               <input className={inputCls} type={showPw?"text":"password"} value={setup.confirm} onChange={(e)=>setSetup({...setup,confirm:e.target.value})} autoComplete="new-password" /></label>
             <button className={`${btnCls} w-full`} disabled={busy} onClick={createSuperAdmin}>{busy?"Creating account...":"Create Super Admin account"}</button>
-            {store.accounts.length ? <button className="muted w-full text-sm font-bold" onClick={()=>setMode("login")}>Back to login</button> : null}
+            <button className="muted w-full text-xs font-semibold underline" onClick={()=>setMode("login")}>Back to login</button>
           </div>
         ) : mode === "login" ? (
           <div className="mt-7 space-y-4">
@@ -210,9 +207,8 @@ export function LoginPanel() {
               <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span></label>
             {needTotp ? <label className="block text-sm font-bold">Two-factor code<input className={inputCls} inputMode="numeric" value={totp} onChange={(e)=>setTotp(e.target.value)} /></label> : null}
             <button className={`${btnCls} w-full`} disabled={busy} onClick={login}>{busy?"Verifying...":"Secure Login"}</button>
-            <div className="flex items-center justify-between text-sm font-bold">
-              <button className="text-[#981b2b]" onClick={()=>setMode("forgot")}>Forgot password?</button>
-              <button className="muted" onClick={()=>setMode("setup")}>Create Super Admin account</button>
+            <div className="text-center">
+              <button className="muted text-xs font-semibold underline" onClick={()=>setMode("setup")}>Create Super Admin account</button>
             </div>
           </div>
         ) : mode === "forgot" ? (
@@ -274,7 +270,7 @@ export function AccountsPanel() {
     store.saveAccounts([account, ...store.accounts]);
     store.log(inviteOnly ? "account_invited" : "account_created", account.id,
       `${account.fullName} (${account.role}) account ${inviteOnly ? "invite" : "create"}`);
-    if (invite) setInviteLink(`${window.location.origin}/login/?invite=${invite.token}`);
+    if (invite) setInviteLink(`${window.location.origin}/tahir/?invite=${invite.token}`);
     setMessage(inviteOnly
       ? "Invite tayyar hai, 72 ghante valid. Link email/WhatsApp se bhejein, account tab active hoga jab employee identity verify karke password set kare."
       : `${account.fullName} account created. Log in from the Login page.`);

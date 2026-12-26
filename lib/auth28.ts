@@ -266,10 +266,10 @@ export function validateAccountInput(input: {
 
 // First-run Super Admin setup (owner order 26 Dec 2026 18:55 PKT).
 // No account exists -> setup. Create -> hashed, session, gate ON.
-// Logout -> internal pages redirect /login/. Browser-local until DB/auth.
+// Logout -> internal pages redirect /tahir/. Browser-local until DB/auth.
 export const needsSuperAdminSetup = (accounts: Account[]) => accounts.length === 0;
 export function gateDecision(input: { pathname: string; accounts: Account[]; gate: boolean; sessionValid: boolean }): "setup" | "login" | "allow" {
-  const isLogin = input.pathname === "/login/" || input.pathname === "/login";
+  const isLogin = input.pathname === "/tahir/" || input.pathname === "/tahir" || input.pathname === "/login/" || input.pathname === "/login";
   if (needsSuperAdminSetup(input.accounts)) return isLogin ? "allow" : "setup";
   if (input.gate && !input.sessionValid && !isLogin) return "login";
   return "allow";

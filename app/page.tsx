@@ -60,7 +60,7 @@ export default function Dashboard() {
             ["Executive Intelligence ML", "Forecast, recommendations, opportunities, advisor", "/executive-intelligence/"],
             ["Departments A-J", "Marketing se Management, custom department bhi", "/departments/"],
             ["Google Reviews", "Sentiment, draft reply approval, fake review kabhi nahi", "/reviews/"],
-            ["Secure Login", "Email/username, password, MFA, face option", "/login/"],
+            ["Secure Login", "Email/username, password, MFA, face option", "/tahir/"],
             ["Employee Accounts", "CEO account, invite, suspend, MFA, face enroll", "/accounts/"],
             ["Login Security", "Failed logins, sessions, devices, incidents", "/login-security/"],
             ["Password Protection", "Auth gate ON/OFF, pehle CEO account banayein", "/accounts/"],
