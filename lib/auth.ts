@@ -1,7 +1,7 @@
 // RBAC scaffold. Defines the permission model enforced server side once the
 // database and auth provider connect. NOT production authentication: no
 // session is issued here and no page claims to be secured by it.
-export type Role = "ceo" | "admin" | "branch_manager" | "department_head" | "sales" | "calling" | "marketing" | "finance" | "hr" | "viewer";
+export type Role = "super_admin" | "ceo" | "admin" | "branch_manager" | "department_head" | "sales" | "calling" | "marketing" | "finance" | "hr" | "viewer";
 export type Permission =
   | "dashboard.view" | "assistant.use" | "marketing.view" | "leads.view" | "leads.assign"
   | "calling.view" | "whatsapp.view" | "whatsapp.reply" | "sales.view" | "customers.view"
@@ -19,6 +19,9 @@ export const ALL_PERMISSIONS: Permission[] = [
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
+  // Super Admin is the top role: full permissions, all branches. Local
+  // workspace role until production auth credentials connect.
+  super_admin: ALL_PERMISSIONS,
   ceo: ALL_PERMISSIONS,
   admin: ["dashboard.view","assistant.use","settings.manage","security.manage","audit.view","reports.view","branches.view","employees.view","hr.view","knowledge.manage","search.use","actions.approve"],
   branch_manager: ["dashboard.view","assistant.use","leads.view","leads.assign","sales.view","bookings.view","employees.view","hr.view","reports.view","intelligence.view","knowledge.view","communication.view","search.use","actions.approve"],
@@ -30,7 +33,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   hr: ["assistant.use","employees.view","hr.view","branches.view","knowledge.view","communication.view","search.use"],
   viewer: ["dashboard.view"],
 };
-export const branchScoped = (role: Role) => role !== "ceo" && role !== "admin";
+export const branchScoped = (role: Role) => role !== "super_admin" && role !== "ceo" && role !== "admin";
 export function can(role: Role, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
 }

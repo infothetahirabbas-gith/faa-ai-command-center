@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MODULES } from "@/lib/modules";
+import { CUSTOM_MODULES_KEY, type CustomModule } from "@/lib/expand";
+import { loadJson } from "@/lib/local";
 
 const NAV = [
   { href: "/", label: "Executive Dashboard" },
@@ -14,8 +16,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(true);
+  const [customNav, setCustomNav] = useState<CustomModule[]>([]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    setCustomNav(loadJson<CustomModule[]>(CUSTOM_MODULES_KEY, []));
   }, [dark]);
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
@@ -29,13 +33,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <span className="block text-[11px] uppercase tracking-[0.18em] text-[#c9a227]">AI Command Center</span>
             </span>
           </Link>
-          <button className="rounded-lg border border-white/25 px-3 py-2 text-sm font-bold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button className="min-h-[44px] rounded-lg border border-white/25 px-4 py-2 text-sm font-bold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
             Menu
           </button>
         </div>
         <p className="px-5 pb-3 text-xs text-white/60">Fly Aviation Travel, AI Business Operating System (FAA AI OS). 23 modules, Phase 1 core plus backend architecture.</p>
         <nav aria-label="Main" className={`${open ? "block" : "hidden"} px-3 pb-5 lg:block`}>
-          {NAV.map((item) => {
+          {[...NAV, ...customNav.map((m) => ({ href: `/custom/?slug=${m.slug}`, label: `${m.icon}: ${m.name}` })), { href: "/api-docs/", label: "API / Webhook Docs" }].map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
             return (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}
@@ -62,8 +66,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="mx-auto max-w-[1400px] px-5 py-6">{children}</main>
         {pathname !== "/assistant/" ? (
-          <Link href="/assistant/" aria-label="Open AI Personal Assistant" className="fixed bottom-5 right-5 z-20 rounded-full bg-[#981b2b] px-5 py-3 text-sm font-extrabold text-white shadow-xl">Ask AI</Link>
+          <Link href="/assistant/" aria-label="Open AI Personal Assistant" className="fixed bottom-24 right-4 z-20 rounded-full bg-[#981b2b] px-5 py-3 text-sm font-extrabold text-white shadow-xl lg:bottom-5 lg:right-5">Ask AI</Link>
         ) : null}
+        <nav aria-label="Mobile" className="surface fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-x-0 border-b-0 text-center text-[11px] font-extrabold lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+          {[["/", "Home"], ["/assistant/", "Voice AI"], ["/leads/", "Leads"], ["/sales/", "Sales"], ["/whatsapp/", "WhatsApp"]].map(([href, label]) => (
+            <Link key={href} href={href} className={`flex min-h-[56px] items-center justify-center px-1 py-2 ${pathname === href ? "text-[#981b2b]" : ""}`}>{label}</Link>
+          ))}
+        </nav>
         <footer className="muted px-5 pb-8 text-xs">
           FAA AI Command Center, 23 modules. Internal system: no customer, employee or finance data is published here. Authentication and integrations are pending owner credentials and are labelled as such.
         </footer>
