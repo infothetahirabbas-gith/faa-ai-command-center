@@ -96,3 +96,8 @@ scoped keys; employee, service and lead source seed decisions.
 Phase 1 core plus AI architecture: this release. Phases 2 to 9 are not
 complete and are not claimed. The final acceptance workflow needs real
 connected data, authenticated CEO session and approvals before it can pass.
+
+## v0.6.0 visible fix, 26 Dec 2026
+- Homepage top: NEW v0.6 All in One badge, Roman Urdu welcome, 12 quick action cards first screen.
+- First screen panels: WhatsApp/Communication Inbox Agent (Connect WhatsApp, Connect Email, Unread, Reply approval), Knowledge Company Memory dono sites, Calling/assign modules Assigned Employee GM/Super Admin, Settings/Security Give Access + Expand System.
+- Tests 84/84, build pass, commit cdc61ac0, live plain URL 24/24 HTTP 200, em dash 0, homepage markers verified in HTML.
