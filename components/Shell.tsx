@@ -52,13 +52,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }
   const isLoginPage = pathname === "/login/" || pathname === "/login";
   if (!authChecked && !isLoginPage) {
-    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><p className="muted mt-1 text-sm">Secure login check ho raha hai...</p></div></main>;
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><p className="muted mt-1 text-sm">Checking secure login...</p></div></main>;
   }
   if (isLoginPage && !loggedIn) {
     return <main className="mx-auto flex min-h-screen max-w-xl items-center px-5 py-8" aria-label="Secure login only">{children}</main>;
   }
   if (!loggedIn) {
-    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/login/" className="mt-4 inline-block rounded-full bg-[#981b2b] px-6 py-3 text-sm font-extrabold text-white">Login karein</a></div></main>;
+    return <main className="flex min-h-screen items-center justify-center p-6" aria-label="Secure login"><div className="text-center"><img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-4 text-lg font-extrabold">FAA AI Command Center</p><a href="/login/" className="mt-4 inline-block rounded-full bg-[#981b2b] px-6 py-3 text-sm font-extrabold text-white">Log in</a></div></main>;
   }
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
