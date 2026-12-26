@@ -1,11 +1,17 @@
 import Link from "next/link";
 
-export function KpiCard({ label }: { label: string }) {
+export function KpiCard({ label, value = "0", note = "Source: entered/imported records. Real sync credentials ke baad.", href, cta, actionHref }: {
+  label: string; value?: string; note?: string; href?: string; cta?: string; actionHref?: string;
+}) {
+  const body = (<>
+      <p className="muted text-xs font-bold uppercase tracking-wide">{label}</p>
+      <p className="mt-2 text-2xl font-extrabold">{value}</p>
+      <p className="muted mt-1 text-xs">{note}</p>
+  </>);
   return (
     <article className="surface fade-up rounded-2xl p-4">
-      <p className="muted text-xs font-bold uppercase tracking-wide">{label}</p>
-      <p className="mt-2 text-xl font-extrabold">Data unavailable</p>
-      <p className="muted mt-1 text-xs">Not connected. No source synced yet.</p>
+      {href ? <a href={href} aria-label={`${label} filtered list dekhein`}>{body}</a> : body}
+      {cta ? <a href={actionHref ?? href} className="mt-2 inline-block text-xs font-extrabold text-[#981b2b]">{cta} →</a> : null}
     </article>
   );
 }

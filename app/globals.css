@@ -50,3 +50,13 @@ table { border-collapse: collapse; }
 @media (prefers-reduced-motion: reduce) {
   .wave-bar, .listening, .fade-up { animation: none; }
 }
+
+/* Premium crazy polish v0.7 */
+.surface { box-shadow: 0 8px 28px rgba(23,26,33,.07); }
+.kpi-chart { background: linear-gradient(135deg, rgba(152,27,43,.08), rgba(201,162,39,.12)); }
+.chart-bar { background: linear-gradient(90deg,#981b2b,#c9a227); transition: width .7s ease; }
+article.surface { background: linear-gradient(160deg, var(--surface), rgba(201,162,39,.07)); transition: transform .18s ease, box-shadow .18s ease; }
+article.surface:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(152,27,43,.16); }
+a.surface:hover { border-color: #981b2b; transform: translateY(-2px); }
+a.surface { transition: transform .18s ease, border-color .18s ease; }
+h1 { letter-spacing: -0.02em; }

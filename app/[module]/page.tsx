@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import { MODULES, REPORT_TYPES } from "@/lib/modules";
 import { INTEGRATIONS } from "@/lib/integrations";
 import { AUTH_STATUS, ROLE_PERMISSIONS } from "@/lib/auth";
-import { KpiCard, EmptyState, Freshness } from "@/components/ui";
+import { EmptyState, Freshness } from "@/components/ui";
 import ModuleWorkspace from "@/components/ModuleWorkspace";
+import ModuleKpis from "@/components/ModuleKpis";
 
 export function generateStaticParams() {
   return MODULES.map((m) => ({ module: m.slug }));
@@ -30,15 +31,16 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
         <p className="muted mt-3 max-w-3xl">{def.purpose}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Freshness text={def.freshness} />
-          <Link href="/assistant/" className="rounded-full bg-[#981b2b] px-5 py-2 text-sm font-bold text-white">Ask the AI about {def.nav}</Link>
+          <a href={`/${def.slug}/?open=${def.slug === "whatsapp" ? "connect" : def.slug === "communication" ? "email" : def.slug === "settings" || def.slug === "security" ? "access" : def.slug === "knowledge" ? "memory" : def.slug === "intelligence" ? "ai" : "create"}#workspace`} className="rounded-full bg-[#981b2b] px-5 py-2 text-sm font-bold text-white">{def.slug === "whatsapp" ? "Connect WhatsApp" : def.slug === "communication" ? "Connect Email + Unread" : def.slug === "settings" || def.slug === "security" ? "Give Access" : def.slug === "employees" ? "+ Add Employee / GM / Super Admin" : `+ Add / Open ${def.nav}`}</a>
+          <Link href="/assistant/" className="surface rounded-full px-5 py-2 text-sm font-bold">Ask the AI about {def.nav}</Link>
         </div>
       </section>
 
+      <ModuleWorkspace slug={def.slug} nav={def.nav} columns={def.columns} integrations={def.integrations} />
+
       <section aria-label="Module KPIs">
         <h2 className="mb-4 text-xl font-extrabold">Key indicators</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {def.kpis.map((k) => <KpiCard key={k} label={k} />)}
-        </div>
+<ModuleKpis slug={def.slug} kpis={def.kpis} />
       </section>
 
       {def.sections.map((s) => (
@@ -58,7 +60,6 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
         </section>
       ))}
 
-      <ModuleWorkspace slug={def.slug} nav={def.nav} columns={def.columns} integrations={def.integrations} />
 
       {def.slug === "settings" ? (
         <>

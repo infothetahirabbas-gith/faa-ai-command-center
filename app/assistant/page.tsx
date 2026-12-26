@@ -197,7 +197,7 @@ export default function AssistantPage() {
         <div className="mt-4"><Freshness text="Not connected. No source synced yet." /></div>
       </section>
 
-      <section className="voice-sheet surface rounded-3xl p-6 text-center">
+      <section id="voice-agent" className="voice-sheet surface scroll-mt-24 rounded-3xl p-6 text-center">
         <div className="flex h-16 items-end justify-center gap-1.5" aria-hidden="true">
           {[0.5, 0.9, 0.65, 1, 0.7, 0.95, 0.55, 0.85, 0.6].map((h, i) => (
             <span key={i} className={voice === "listening" || voice === "speaking" ? "wave-bar w-2 rounded-full bg-[#981b2b]" : "w-2 rounded-full bg-[#c9a227]"}

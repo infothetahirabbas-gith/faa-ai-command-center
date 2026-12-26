@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KpiCard, EmptyState, Freshness } from "@/components/ui";
+import { computeKpiValue, KPI_NOTE } from "@/lib/kpi-cards";
 import { MODULES } from "@/lib/modules";
 import { RECORDS_KEY, activeRecords, computeKpis, computeSalesTotals, deriveNotifications, loadJson, migrateDrafts, rate, type LocalRecord } from "@/lib/local";
 
@@ -42,20 +43,20 @@ export default function Dashboard() {
         <p className="mt-3 text-lg font-bold">Assalam o Alaikum Tahir, naya All in One system live hai. Assistant hamesha Roman Urdu mein baat karega aur voice mein jawab dega. Neeche har naya option pehli screen par hai, tab dhundna nahi parega.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick actions">
           {[
-            ["Voice Agent (Urdu)", "Bolain, Urdu mein voice jawab milega", "/assistant/"],
-            ["Connect WhatsApp + Unread", "WhatsApp connect, unread msgs, reply approval", "/whatsapp/"],
-            ["Email Unread", "Unread emails, reply approval ke baad", "/communication/"],
-            ["Add Employee / GM / Super Admin", "Employee, GM aur Super Admin add karein", "/employees/"],
-            ["Give Access by Email / WhatsApp", "Kisi ko bhi, kisi aik cheez ka access dein", "/settings/"],
-            ["Expand System", "Custom module aur fields khud add karein", "/settings/"],
-            ["Company Memory, dono sites", "flyaviationtravel.com aur faatravel.vercel.app se trained", "/knowledge/"],
-            ["AI Analysis (Google AI Studio)", "Har module ke data ka accurate analysis", "/intelligence/"],
-            ["Calling, Assigned Employee", "Har call par employee / GM assign karein", "/calling/"],
-            ["Sales, sara data", "Totals, received, pending, Show all", "/sales/"],
-            ["Har module ka data", "23 modules, add / remove / export", "/reports/"],
-            ["Access aur Security", "Super Admin, permissions, revoke", "/security/"],
+            ["Voice Agent (Urdu)", "Bolain, Urdu mein voice jawab milega", "/assistant/#voice-agent"],
+            ["Connect WhatsApp + Unread", "WhatsApp connect, unread msgs, reply approval", "/whatsapp/?open=connect#connect-whatsapp"],
+            ["Email Unread", "Unread emails, reply approval ke baad", "/communication/?open=email#inbox-agent"],
+            ["Add Employee / GM / Super Admin", "Employee, GM aur Super Admin add karein", "/employees/?open=create#workspace"],
+            ["Give Access by Email / WhatsApp", "Kisi ko bhi, kisi aik cheez ka access dein", "/settings/?open=access#workspace"],
+            ["Expand System", "Custom module aur fields khud add karein", "/settings/?open=expand#workspace"],
+            ["Company Memory, dono sites", "flyaviationtravel.com aur faatravel.vercel.app se trained", "/knowledge/?open=memory#company-memory"],
+            ["AI Analysis (Google AI Studio)", "Har module ke data ka accurate analysis", "/intelligence/?open=ai#workspace"],
+            ["Calling, Assigned Employee", "Har call par employee / GM assign karein", "/calling/?open=create#workspace"],
+            ["Sales, sara data", "Totals, received, pending, Show all", "/sales/?open=records#workspace"],
+            ["Har module ka data", "23 modules, add / remove / export", "/reports/?open=records#workspace"],
+            ["Access aur Security", "Super Admin, permissions, revoke", "/security/?open=access#workspace"],
           ].map(([title, body, href]) => (
-            <a key={title} href={href} className="surface rounded-2xl p-4">
+            <a key={title} href={href} className="surface rounded-2xl p-4 transition hover:border-[#981b2b]">
               <span className="block font-extrabold text-[#981b2b]">{title}</span>
               <span className="muted mt-1 block text-sm">{body}</span>
             </a>
@@ -64,7 +65,7 @@ export default function Dashboard() {
         <p className="muted mt-3 max-w-3xl">
           The CEO view of Fly Aviation Travel. Ask the AI Personal Assistant instead of opening ten dashboards.
           Every number here will come from connected records through one governed KPI layer. Until sources connect,
-          cards read Data unavailable rather than showing invented figures.
+          cards entered records ka asal count dikhate hain, invented figures kabhi nahi.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Freshness text="Not connected. No sync has run yet." />
@@ -90,7 +91,7 @@ export default function Dashboard() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={() => setApplied(`Filters applied: ${FILTERS.map((f) => `${f.label} = ${filters[f.label] ?? f.options[0]}`).join(", ")}. Results stay Data unavailable until sources connect.`)}
+          <button onClick={() => setApplied(`Filters applied: ${FILTERS.map((f) => `${f.label} = ${filters[f.label] ?? f.options[0]}`).join(", ")}. Entered records se results calculate hote hain, real sync credentials ke baad.`)}
             className="rounded-full bg-[#981b2b] px-5 py-2.5 text-sm font-bold text-white">Apply filters</button>
           <button onClick={() => { setFilters({}); setApplied("Filters cleared."); }}
             className="surface rounded-full px-5 py-2.5 text-sm font-bold">Clear</button>
@@ -124,7 +125,7 @@ export default function Dashboard() {
       <section aria-label="Key performance indicators">
         <h2 className="mb-4 text-xl font-extrabold">Company KPIs</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {KPIS.map((k) => <KpiCard key={k} label={k} />)}
+          {KPIS.map((k) => <KpiCard key={k} label={k} value={computeKpiValue(k, records)} note={KPI_NOTE} href="/reports/?open=records#workspace" cta="Add record / Connect karein" actionHref="/settings/?open=access#workspace" />)}
         </div>
       </section>
 

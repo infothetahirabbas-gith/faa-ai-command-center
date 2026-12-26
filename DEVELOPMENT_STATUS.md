@@ -101,3 +101,9 @@ connected data, authenticated CEO session and approvals before it can pass.
 - Homepage top: NEW v0.6 All in One badge, Roman Urdu welcome, 12 quick action cards first screen.
 - First screen panels: WhatsApp/Communication Inbox Agent (Connect WhatsApp, Connect Email, Unread, Reply approval), Knowledge Company Memory dono sites, Calling/assign modules Assigned Employee GM/Super Admin, Settings/Security Give Access + Expand System.
 - Tests 84/84, build pass, commit cdc61ac0, live plain URL 24/24 HTTP 200, em dash 0, homepage markers verified in HTML.
+
+## v0.7.0 working buttons + KPI fix 2026-12-26
+- Homepage 12/12 cards deep-link open working panels (connect/email/create/access/expand/memory/ai/records).
+- Module workspace first screen, WhatsApp Connect form auto-open, validation/save/test/disconnect, token browser-local.
+- KPI cards all modules compute entered records, 0/PKR 0/0%, clickable, Add/Connect action, chart from entered data. Data unavailable KPI wall removed.
+- Tests 90/90, build pass.

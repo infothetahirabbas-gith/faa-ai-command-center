@@ -125,7 +125,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
   const [selected, setSelected] = useState<string[]>([]);
   const [lastRemoved, setLastRemoved] = useState<string[]>([]);
   const [waConn, setWaConn] = useState<WhatsAppConnection | null>(null);
-  const [showWa, setShowWa] = useState(false);
+  const [showWa, setShowWa] = useState(true);
   const [waNotice, setWaNotice] = useState("");
   const [grants, setGrants] = useState<AccessGrant[]>([]);
   const [grantForm, setGrantForm] = useState({ name: "", email: "", phone: "", role: "Manager", branch: "All Branches", preset: "Manager" as AccessPreset, expiry: "", scope: "module" as AccessGrant["scope"], scopeId: slug, scopeTitle: nav });
@@ -172,6 +172,21 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
     setCustomFields(loadJson<CustomField[]>(CUSTOM_FIELDS_KEY, []));
     const wa = loadJson<WhatsAppConnection | null>(WHATSAPP_KEY, null);
     setWaConn(wa); if (wa) setWaForm({ ...wa });
+    // Deep link auto-open: homepage cards land on a working open panel, never a dead page.
+    const open = new URLSearchParams(window.location.search).get("open");
+    if (open === "connect") { setShowWa(true); setNotice("Connect WhatsApp form khul gaya hai. Neeche details bhar kar Save connection dabayein."); }
+    if (open === "email") setNotice("Connect Email panel khul gaya hai. Email setup yahin pehli screen par hai.");
+    if (open === "create") { setTab("create"); setNotice("Add form khul gaya hai. Details bhar kar Save dabayein."); }
+    if (open === "access") { setTab("tools"); setShowAccess(true); setNotice("Give Access panel khul gaya hai. Person, email/WhatsApp aur permissions set karein."); }
+    if (open === "expand") { setTab("tools"); setNotice("Expand System panel khul gaya hai. Custom module ya field add karein."); }
+    if (open === "memory") setNotice("Company Memory khul gayi hai. Dono sites ke facts source ke saath neeche hain.");
+    if (open === "ai") { setTab("tools"); setNotice("AI Analysis panel khul gaya hai. Sawal likh kar analysis chalain."); }
+    if (open === "records") setTab("records");
+    if (open) setTimeout(() => {
+      const el = document.getElementById(open === "connect" ? "connect-whatsapp" : open === "email" ? "inbox-agent" : open === "memory" ? "company-memory" : "workspace");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      el?.querySelector<HTMLElement>("input, select, textarea, button")?.focus({ preventScroll: true });
+    }, 350);
   }, []);
 
   const mine = useMemo(() => activeRecords(all).filter((r) => r.module === slug), [all, slug]);
@@ -548,7 +563,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
 
   const inbox = inboxItems(all);
   const inboxPanel = (
-    <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Inbox agent first screen">
+    <div id="inbox-agent" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Inbox agent first screen">
       <h3 className="text-lg font-extrabold">Inbox Agent: WhatsApp Unread + Email Unread</h3>
       <p className="muted mt-1 text-sm">Connect WhatsApp aur Connect Email yahin pehli screen par hain. Bolain: WhatsApp unread batao, email check karo. Reply sirf aap ki approval ke baad jayega, auto-send kabhi nahi, fake unread kabhi nahi.</p>
       <p className="mt-3 rounded-xl border border-dashed p-3 text-sm font-semibold" role="status">{unreadSummary(inbox)}</p>
@@ -599,7 +614,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
   );
 
   return (
-    <section className="surface rounded-2xl p-6" aria-label={`${nav} workspace`}>
+    <section id="workspace" className="surface scroll-mt-24 rounded-2xl p-6" aria-label={`${nav} workspace`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold">Working workspace</h2>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Workspace tabs">
@@ -619,7 +634,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
       </p>
       {(slug === "whatsapp" || slug === "communication") ? inboxPanel : null}
       {slug === "knowledge" ? (
-        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Company memory first screen">
+        <div id="company-memory" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Company memory first screen">
           <h3 className="text-lg font-extrabold">Company Memory, dono sites se trained</h3>
           <p className="muted mt-1 text-sm">flyaviationtravel.com aur faatravel.vercel.app se {memoryStats(memoryFacts).total} facts, har fact source ke saath. Assistant Roman Urdu mein source cite karke jawab deta hai, invent kabhi nahi.</p>
           <p className="mt-2 text-sm font-semibold">{knowledgeAnswer("company branches services contact", memoryFacts)}</p>
@@ -643,7 +658,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
         <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Give access first screen">
           <h3 className="text-lg font-extrabold">Give Access by Email / WhatsApp + Expand System</h3>
           <p className="muted mt-1 text-sm">Kisi khaas bande ko, kisi aik module ya record ka access dein, mail ya WhatsApp se invite bhejein, pause ya revoke karein. Custom module aur fields bhi yahin se add hote hain.</p>
-          <button type="button" className={`${primaryCls} mt-3`} onClick={() => setTab("tools")}>Give Access / Expand System kholain</button>
+          <button type="button" className={`${primaryCls} mt-3`} onClick={() => { setTab("tools"); setShowAccess(true); setNotice("Give Access aur Expand System Tools mein khul gaye hain, neeche dekhein."); }}>Give Access / Expand System kholain</button>
         </div>
       ) : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
@@ -666,7 +681,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
       {notice ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm font-semibold" role="status">{notice}
         {lastRemoved.length ? <button className={`${btnCls} ml-3`} onClick={undoRemove}>Undo remove</button> : null}</p> : null}
       {slug === "whatsapp" ? (
-        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5">
+        <div id="connect-whatsapp" className="mt-5 scroll-mt-24 rounded-2xl border-2 border-[#981b2b] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h3 className="text-lg font-extrabold">Connect WhatsApp</h3>
               <p className="muted text-sm">Status: <strong>{whatsappStatus(waConn)}</strong>{waConn ? `, ${waConn.displayName} ${waConn.number}, ${waConn.method}` : ". Official WhatsApp Business number connect karein."}</p></div>
@@ -1109,7 +1124,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
                 <h4 className="mt-5 font-extrabold">Integration slots</h4>
                 <ul className="mt-2 space-y-2">{INTEGRATION_SLOTS.map((slot) => (
                   <li key={slot.id} className="surface rounded-xl px-4 py-3 text-sm"><strong>{slot.name}</strong>: Not connected. Server env: {slot.env.join(", ")}.
-                    {slot.id === "whatsapp" ? <> <a className="font-bold text-[#981b2b]" href="/whatsapp/">Connect WhatsApp</a></> : null}
+                    {slot.id === "whatsapp" ? <> <a className="font-bold text-[#981b2b]" href="/whatsapp/?open=connect#connect-whatsapp">Connect WhatsApp</a></> : null}
                     {slot.id === "llm" ? <> <button type="button" className="font-bold text-[#981b2b]" onClick={checkAiStatus}>Check Gemini status</button></> : null}
                   </li>
                 ))}</ul>
@@ -1122,7 +1137,7 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
               <div>
                 <h3 className="font-extrabold">WhatsApp connection</h3>
                 <p className="muted mt-1 text-sm">WhatsApp module mein Connect WhatsApp panel hai: number, display name, branch, assigned employee, Phone Number ID, WABA ID, token aur webhook. Status abhi: {whatsappStatus(waConn)}.</p>
-                <a href="/whatsapp/" className="mt-2 inline-block rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Open Connect WhatsApp</a>
+                <a href="/whatsapp/?open=connect#connect-whatsapp" className="mt-2 inline-block rounded-full bg-[#981b2b] px-4 py-2 text-sm font-bold text-white">Open Connect WhatsApp</a>
                 <button type="button" className={`${btnCls} ml-2 mt-2`} onClick={refreshMemory}>Refresh memory from website</button>
                 <p className="muted mt-1 text-xs">Company memory flyaviationtravel.com aur faatravel.vercel.app se trained hai, Knowledge Brain mein stats aur facts hain.</p>
               </div>
