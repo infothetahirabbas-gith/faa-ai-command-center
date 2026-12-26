@@ -32,9 +32,35 @@ export default function Dashboard() {
   const alerts = useMemo(() => deriveNotifications(records, []), [records]);
   return (
     <div className="space-y-8">
-      <section className="fade-up">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</p>
-        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">FAA AI Command Center</h1>
+      <section className="fade-up rounded-3xl border-2 border-[#981b2b] p-6" aria-label="New all in one system">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-[#981b2b] px-4 py-1.5 text-sm font-extrabold text-white">NEW v0.6 All in One</span>
+          <span className="rounded-full bg-[#171a21] px-4 py-1.5 text-sm font-extrabold text-white">Updated 26 Dec 2026</span>
+          <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Executive Dashboard</span>
+        </div>
+        <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">FAA AI Command Center</h1>
+        <p className="mt-3 text-lg font-bold">Assalam o Alaikum Tahir, naya All in One system live hai. Assistant hamesha Roman Urdu mein baat karega aur voice mein jawab dega. Neeche har naya option pehli screen par hai, tab dhundna nahi parega.</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Quick actions">
+          {[
+            ["Voice Agent (Urdu)", "Bolain, Urdu mein voice jawab milega", "/assistant/"],
+            ["Connect WhatsApp + Unread", "WhatsApp connect, unread msgs, reply approval", "/whatsapp/"],
+            ["Email Unread", "Unread emails, reply approval ke baad", "/communication/"],
+            ["Add Employee / GM / Super Admin", "Employee, GM aur Super Admin add karein", "/employees/"],
+            ["Give Access by Email / WhatsApp", "Kisi ko bhi, kisi aik cheez ka access dein", "/settings/"],
+            ["Expand System", "Custom module aur fields khud add karein", "/settings/"],
+            ["Company Memory, dono sites", "flyaviationtravel.com aur faatravel.vercel.app se trained", "/knowledge/"],
+            ["AI Analysis (Google AI Studio)", "Har module ke data ka accurate analysis", "/intelligence/"],
+            ["Calling, Assigned Employee", "Har call par employee / GM assign karein", "/calling/"],
+            ["Sales, sara data", "Totals, received, pending, Show all", "/sales/"],
+            ["Har module ka data", "23 modules, add / remove / export", "/reports/"],
+            ["Access aur Security", "Super Admin, permissions, revoke", "/security/"],
+          ].map(([title, body, href]) => (
+            <a key={title} href={href} className="surface rounded-2xl p-4">
+              <span className="block font-extrabold text-[#981b2b]">{title}</span>
+              <span className="muted mt-1 block text-sm">{body}</span>
+            </a>
+          ))}
+        </div>
         <p className="muted mt-3 max-w-3xl">
           The CEO view of Fly Aviation Travel. Ask the AI Personal Assistant instead of opening ten dashboards.
           Every number here will come from connected records through one governed KPI layer. Until sources connect,

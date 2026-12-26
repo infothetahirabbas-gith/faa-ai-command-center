@@ -546,6 +546,58 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
   );
 
 
+  const inbox = inboxItems(all);
+  const inboxPanel = (
+    <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Inbox agent first screen">
+      <h3 className="text-lg font-extrabold">Inbox Agent: WhatsApp Unread + Email Unread</h3>
+      <p className="muted mt-1 text-sm">Connect WhatsApp aur Connect Email yahin pehli screen par hain. Bolain: WhatsApp unread batao, email check karo. Reply sirf aap ki approval ke baad jayega, auto-send kabhi nahi, fake unread kabhi nahi.</p>
+      <p className="mt-3 rounded-xl border border-dashed p-3 text-sm font-semibold" role="status">{unreadSummary(inbox)}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="surface rounded-xl p-4">
+          <p className="font-extrabold">Connect Email</p>
+          <p className="muted mt-1 text-sm">Status: Not connected. Gmail OAuth ya IMAP server credentials ke baad real emails aayenge. Password yahan kabhi nahi likhna.</p>
+          <label className="mt-2 block text-sm font-semibold">Method
+            <select value={emailConnect.method} onChange={(e) => setEmailConnect({ ...emailConnect, method: e.target.value })} className={inputCls}>
+              <option>Gmail OAuth</option><option>IMAP</option>
+            </select></label>
+          <label className="mt-2 block text-sm font-semibold">Email address
+            <input value={emailConnect.email} onChange={(e) => setEmailConnect({ ...emailConnect, email: e.target.value })} className={inputCls} placeholder="company email" /></label>
+          <button type="button" className={`${btnCls} mt-3`} onClick={() => setNotice("Connect Email setup note save hai. Real connection server par GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN ya EMAIL_IMAP_HOST, EMAIL_IMAP_USER, EMAIL_IMAP_PASSWORD set honay ke baad hoga. Abhi Not connected hai, fake email nahi dikhayenge.")}>Save email setup note</button>
+        </div>
+        <div className="surface rounded-xl p-4">
+          <p className="font-extrabold">Unread messages ({inbox.filter((i) => i.unread).length})</p>
+          {inbox.length === 0 ? <p className="muted mt-2 text-sm">Abhi koi WhatsApp ya email record nahi. Connect honay par asal msgs yahan aayenge.</p> : (
+            <ul className="mt-2 space-y-2">{inbox.slice(0, 8).map((i) => (
+              <li key={i.id} className="text-sm"><strong>{i.channel}: {i.sender}</strong> <span className="muted">{i.status}{i.unread ? ", Unread" : ""}{i.preview ? `, ${i.preview}` : ""}</span>
+                <button type="button" className={`${btnCls} ml-2`} onClick={() => setReplyDraft({ itemId: i.id, channel: i.channel, recipient: i.sender, contact: i.contact, message: "", approved: false })}>Reply</button>
+              </li>))}</ul>
+          )}
+        </div>
+      </div>
+      {replyDraft ? (
+        <div className="mt-4 rounded-xl border-2 border-[#171a21] p-4" aria-label="Reply approval">
+          <h4 className="font-extrabold">Reply approval</h4>
+          <p className="mt-1 text-sm">Recipient: <strong>{replyDraft.recipient}</strong> ({replyDraft.channel}{replyDraft.contact ? `, ${replyDraft.contact}` : ", contact missing"})</p>
+          <label className="mt-2 block text-sm font-semibold">Exact message jo jayega
+            <textarea value={replyDraft.message} onChange={(e) => setReplyDraft({ ...replyDraft, message: e.target.value, approved: false })} className={inputCls} rows={3} placeholder="Apna reply yahan likhein ya voice se bol kar yahan paste karein" /></label>
+          <label className="mt-2 flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={replyDraft.approved} onChange={(e) => setReplyDraft({ ...replyDraft, approved: e.target.checked })} />
+            Main approve karta hoon, ye exact message is recipient ko bheja jaye
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={primaryCls} onClick={() => {
+              const check = canSendReply(replyDraft);
+              if (!check.ok) { setNotice(check.reason); return; }
+              window.open(replyLink(replyDraft), "_blank");
+              setNotice(`${replyDraft.channel} provider khul gaya hai. Sent tab hi mana jayega jab provider confirm kare, fake sent nahi.`);
+            }}>Approve aur bhejein</button>
+            <button type="button" className={btnCls} onClick={() => setReplyDraft(null)}>Cancel</button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
     <section className="surface rounded-2xl p-6" aria-label={`${nav} workspace`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -565,6 +617,35 @@ export default function ModuleWorkspace({ slug, nav, integrations }: Props) {
         {slug === "security" ? " Super Admin is the top role with full permissions across All Branches. Give Access panel Tools mein hai." : ""}
         {slug === "settings" ? " Give Access and Expand System in Tools: Super Admin, GM, single module or single record, by Email or WhatsApp, custom modules and fields." : ""}
       </p>
+      {(slug === "whatsapp" || slug === "communication") ? inboxPanel : null}
+      {slug === "knowledge" ? (
+        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Company memory first screen">
+          <h3 className="text-lg font-extrabold">Company Memory, dono sites se trained</h3>
+          <p className="muted mt-1 text-sm">flyaviationtravel.com aur faatravel.vercel.app se {memoryStats(memoryFacts).total} facts, har fact source ke saath. Assistant Roman Urdu mein source cite karke jawab deta hai, invent kabhi nahi.</p>
+          <p className="mt-2 text-sm font-semibold">{knowledgeAnswer("company branches services contact", memoryFacts)}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={primaryCls} onClick={refreshMemory}>Refresh memory from website</button>
+            <button type="button" className={btnCls} onClick={() => setTab("tools")}>Saaray facts dekhein / add / edit</button>
+          </div>
+        </div>
+      ) : null}
+      {(slug === "calling" || assignEmployee) ? (
+        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Assigned employee first screen">
+          <h3 className="text-lg font-extrabold">Assigned Employee: GM (General Manager) aur Super Admin included</h3>
+          <p className="muted mt-1 text-sm">Har record par employee assign karein. Employee na ho to wahin Add Employee se GM, Super Admin, Manager ya koi bhi role add karke auto-select karein. Employees abhi: {employees.length}.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={primaryCls} onClick={() => setTab("create")}>Add record with Assigned Employee / GM</button>
+            <a href="/employees/" className={btnCls}>Add Employee / GM / Super Admin</a>
+          </div>
+        </div>
+      ) : null}
+      {(slug === "settings" || slug === "security") ? (
+        <div className="mt-5 rounded-2xl border-2 border-[#981b2b] p-5" aria-label="Give access first screen">
+          <h3 className="text-lg font-extrabold">Give Access by Email / WhatsApp + Expand System</h3>
+          <p className="muted mt-1 text-sm">Kisi khaas bande ko, kisi aik module ya record ka access dein, mail ya WhatsApp se invite bhejein, pause ya revoke karein. Custom module aur fields bhi yahin se add hote hain.</p>
+          <button type="button" className={`${primaryCls} mt-3`} onClick={() => setTab("tools")}>Give Access / Expand System kholain</button>
+        </div>
+      ) : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Entered records</p><p className="mt-1 text-2xl font-extrabold">{kpis.total}</p></div>
         <div className="surface rounded-xl p-4"><p className="muted text-xs font-bold uppercase">Open / new</p><p className="mt-1 text-2xl font-extrabold">{(kpis.byStatus["New"] ?? 0) + (kpis.byStatus["Open"] ?? 0)}</p></div>
