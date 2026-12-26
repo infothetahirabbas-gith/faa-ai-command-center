@@ -55,7 +55,7 @@ export function LoginPanel() {
   const [needTotp, setNeedTotp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<"login" | "forgot" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "forgot" | "reset" | "setup">("login");
   const [resetToken, setResetToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -75,7 +75,7 @@ export function LoginPanel() {
     setMessage("Super Admin login created and password protection is ON. Recovery codes below are shown only once, copy or download and keep them safe. Then open the Dashboard. After logout, every internal page will require login.");
   }
   function downloadCodes() {
-    const blob = new Blob([`FAA AI Command Center recovery codes\n${recoveryCodes.join("\n")}\nMehfooz rakhein, kisi ko na dein.`], { type: "text/plain" });
+    const blob = new Blob([`FAA AI Command Center recovery codes\n${recoveryCodes.join("\n")}\nKeep them safe, do not share.`], { type: "text/plain" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "faa-recovery-codes.txt"; a.click();
   }
 
@@ -104,7 +104,7 @@ export function LoginPanel() {
     if (account.totpSecret && !needTotp) { setNeedTotp(true); setMessage("Enter the 6-digit code from your authenticator app."); setBusy(false); return; }
     if (account.totpSecret && !(await verifyTotp(account.totpSecret, totp))) {
       store.log("mfa_failed", account.id, "MFA code ghalat", "warning");
-      setMessage("MFA code ghalat hai."); setBusy(false); return;
+      setMessage("MFA code is incorrect."); setBusy(false); return;
     }
     const session: Session = {
       id: uid(), accountId: account.id, ...deviceInfo(),
@@ -143,7 +143,7 @@ export function LoginPanel() {
         (await sha256Hex(resetToken.trim())) !== account.resetTokenHash) {
       setMessage("Recovery link or token is invalid or expired."); return;
     }
-    if (strength.label === "Weak") { setMessage(`Password weak hai: ${strength.problems.join(", ")}`); return; }
+    if (strength.label === "Weak") { setMessage(`Password is weak: ${strength.problems.join(", ")}`); return; }
     const { hash, salt } = await hashPassword(newPassword);
     if (account.passwordHistory.includes(hash)) { setMessage("You cannot reuse a previous password."); return; }
     store.saveAccounts(store.accounts.map((a) => a.id === account.id ? {
@@ -169,75 +169,67 @@ export function LoginPanel() {
   }
 
   return (
-    <section className="mx-auto max-w-xl space-y-5" aria-label="Secure login">
-      <div className="surface rounded-3xl border-2 border-[#981b2b] p-6">
-        <img src="/logo.svg" alt="FAA logo" width={64} height={64} className="mx-auto" /><p className="mt-3 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-[#981b2b]">Secure Login</p>
-        <h1 className="mt-2 text-3xl font-extrabold">FAA Secure Login</h1>
-        <p className="muted mt-2 text-sm">Fly Aviation Travel, AI Command Center. Every employee has an individual account. Accounts are stored in this browser vault until the database and auth server are connected. Passwords are never stored in plain text.</p>
-        {store.accounts.length === 0 ? (
-          <div className="mt-4 space-y-3 rounded-2xl border-2 border-[#981b2b] p-4">
-            <h2 className="text-xl font-extrabold">Create Super Admin Login</h2>
-            <p className="text-sm font-bold">Welcome Tahir, you are the Super Admin. Create your login once with your name, email, username and a strong password. Never send your password in chat, enter it here only. Password protection will turn ON immediately. This login is stored hashed in this browser until the server database is connected.</p>
-            {([["fullName","Your name"],["email","Email"],["username","Username"]] as const).map(([k,label])=>(
-              <label key={k} className="block text-sm font-bold">{label}<input className={inputCls} value={setup[k]} onChange={(e)=>setSetup({...setup,[k]:e.target.value})} autoComplete={k==="email"?"email":"username"} /></label>))}
-            <label className="block text-sm font-bold">Strong password
-              <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={setup.password} onChange={(e)=>setSetup({...setup,password:e.target.value})} autoComplete="new-password" />
-              <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span>
-              <span className="muted text-xs">Strength: {passwordStrength(setup.password).label}. {passwordStrength(setup.password).problems.join(", ")}</span></label>
-            <label className="block text-sm font-bold">Confirm password
-              <input className={inputCls} type={showPw?"text":"password"} value={setup.confirm} onChange={(e)=>setSetup({...setup,confirm:e.target.value})} autoComplete="new-password" /></label>
-            <button className={btnCls} disabled={busy} onClick={createSuperAdmin}>{busy?"Creating login...":"Create Super Admin Login and Turn Protection ON"}</button>
-          </div>) : null}
+    <section className="mx-auto w-full max-w-md" aria-label="Secure login">
+      <div className="surface rounded-[2rem] border border-white/10 p-8 shadow-2xl">
+        <div className="text-center">
+          <img src="/logo.svg" alt="Fly Aviation Travel logo" width={84} height={84} className="mx-auto" />
+          <p className="mt-3 text-sm font-extrabold uppercase tracking-[0.28em] text-[#c9a227]">Fly Aviation Travel</p>
+          <h1 className="mt-2 text-3xl font-extrabold">FAA AI Command Center</h1>
+          <p className="muted mt-1 text-sm font-semibold">Secure Login</p>
+        </div>
         {recoveryCodes.length ? (
-          <div className="mt-4 space-y-3 rounded-2xl bg-[#171a21] p-4 text-white">
+          <div className="mt-6 space-y-3 rounded-2xl bg-[#171a21] p-4 text-white">
             <h2 className="text-lg font-extrabold">Recovery codes, shown only once</h2>
-            <p className="text-sm font-bold">Warning: these codes will not be shown again. Copy or download and keep them in a safe place. Use them if you forget your password.</p>
+            <p className="text-sm font-bold">Copy or download and keep them in a safe place.</p>
             <p className="break-all font-mono text-sm">{recoveryCodes.join("  ")}</p>
             <div className="flex flex-wrap gap-2">
-              <button className={ghostCls} onClick={()=>{navigator.clipboard?.writeText(recoveryCodes.join("\n"));setMessage("Recovery codes copy ho gaye.");}}>Copy codes</button>
+              <button className={ghostCls} onClick={()=>navigator.clipboard?.writeText(recoveryCodes.join("\n"))}>Copy codes</button>
               <button className={ghostCls} onClick={downloadCodes}>Download codes</button>
               <a className={btnCls} href="/">Open Dashboard</a>
-              <a className={ghostCls} href="/accounts/">Create employee accounts</a>
             </div>
-          </div>) : null}
-        <div className="mt-5 space-y-4">
-          <label className="block text-sm font-bold">Company email ya username
-            <input className={inputCls} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" /></label>
-          {mode === "login" ? (<>
+          </div>
+        ) : mode === "setup" || store.accounts.length === 0 ? (
+          <div className="mt-7 space-y-4">
+            <h2 className="text-center text-xl font-extrabold">Create Super Admin account</h2>
+            {([["fullName","Full name"],["email","Email"],["username","Username"]] as const).map(([k,label])=>(
+              <label key={k} className="block text-sm font-bold">{label}<input className={inputCls} value={setup[k]} onChange={(e)=>setSetup({...setup,[k]:e.target.value})} autoComplete={k==="email"?"email":"username"} /></label>))}
             <label className="block text-sm font-bold">Password
-              <span className="flex gap-2">
-                <input className={inputCls} type={showPw ? "text" : "password"} value={password}
-                  onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-                <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={() => setShowPw(!showPw)}>
-                  {showPw ? "Hide" : "Show"}</button>
-              </span></label>
-            {needTotp ? (
-              <label className="block text-sm font-bold">Two-factor code (authenticator app)
-                <input className={inputCls} inputMode="numeric" value={totp} onChange={(e) => setTotp(e.target.value)} /></label>) : null}
-            <label className="flex items-center gap-2 text-sm font-bold">
-              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              Remember this device (30 day session)</label>
-            <div className="flex flex-wrap gap-3">
-              <button className={btnCls} disabled={busy} onClick={login}>{busy ? "Verifying..." : "Secure Login"}</button>
-              <button className={ghostCls} onClick={startCamera}>Face Verification</button>
-              <button className={ghostCls} onClick={() => setMode("forgot")}>Forgot password</button>
+              <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={setup.password} onChange={(e)=>setSetup({...setup,password:e.target.value})} autoComplete="new-password" />
+              <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span></label>
+            <label className="block text-sm font-bold">Confirm password
+              <input className={inputCls} type={showPw?"text":"password"} value={setup.confirm} onChange={(e)=>setSetup({...setup,confirm:e.target.value})} autoComplete="new-password" /></label>
+            <button className={`${btnCls} w-full`} disabled={busy} onClick={createSuperAdmin}>{busy?"Creating account...":"Create Super Admin account"}</button>
+            {store.accounts.length ? <button className="muted w-full text-sm font-bold" onClick={()=>setMode("login")}>Back to login</button> : null}
+          </div>
+        ) : mode === "login" ? (
+          <div className="mt-7 space-y-4">
+            <label className="block text-sm font-bold">Email or Username
+              <input className={inputCls} value={identifier} onChange={(e)=>setIdentifier(e.target.value)} autoComplete="username" /></label>
+            <label className="block text-sm font-bold">Password
+              <span className="flex gap-2"><input className={inputCls} type={showPw?"text":"password"} value={password} onChange={(e)=>setPassword(e.target.value)} autoComplete="current-password" />
+              <button type="button" className={`${ghostCls} mt-1 shrink-0`} onClick={()=>setShowPw(!showPw)}>{showPw?"Hide":"Show"}</button></span></label>
+            {needTotp ? <label className="block text-sm font-bold">Two-factor code<input className={inputCls} inputMode="numeric" value={totp} onChange={(e)=>setTotp(e.target.value)} /></label> : null}
+            <button className={`${btnCls} w-full`} disabled={busy} onClick={login}>{busy?"Verifying...":"Secure Login"}</button>
+            <div className="flex items-center justify-between text-sm font-bold">
+              <button className="text-[#981b2b]" onClick={()=>setMode("forgot")}>Forgot password?</button>
+              <button className="muted" onClick={()=>setMode("setup")}>Create Super Admin account</button>
             </div>
-            {cameraOn ? <video ref={videoRef} autoPlay muted playsInline className="w-full rounded-2xl" aria-label="Camera preview" /> : null}
-            <p className="muted text-xs">{FACE_PROVIDER_STATUS}</p>
-          </>) : mode === "forgot" ? (<>
-            <button className={btnCls} onClick={forgot}>Prepare recovery link</button>
-            <button className={ghostCls} onClick={() => setMode("login")}>Back to login</button>
-          </>) : (<>
-            <label className="block text-sm font-bold">Recovery token
-              <input className={inputCls} value={resetToken} onChange={(e) => setResetToken(e.target.value)} /></label>
-            <label className="block text-sm font-bold">New password
-              <input className={inputCls} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
-            <p className="muted text-xs">Strength: {passwordStrength(newPassword).label}. {passwordStrength(newPassword).problems.join(", ")}</p>
-            <button className={btnCls} onClick={reset}>Reset password</button>
-            <button className={ghostCls} onClick={() => setMode("login")}>Back to login</button>
-          </>)}
-          {message ? <p role="status" className="rounded-2xl bg-[#171a21] p-4 text-sm font-bold text-white">{message}</p> : null}
-        </div>
+          </div>
+        ) : mode === "forgot" ? (
+          <div className="mt-7 space-y-4">
+            <label className="block text-sm font-bold">Email or Username<input className={inputCls} value={identifier} onChange={(e)=>setIdentifier(e.target.value)} autoComplete="username" /></label>
+            <button className={`${btnCls} w-full`} onClick={forgot}>Send recovery link</button>
+            <button className="muted w-full text-sm font-bold" onClick={()=>setMode("login")}>Back to login</button>
+          </div>
+        ) : (
+          <div className="mt-7 space-y-4">
+            <label className="block text-sm font-bold">Recovery token<input className={inputCls} value={resetToken} onChange={(e)=>setResetToken(e.target.value)} /></label>
+            <label className="block text-sm font-bold">New password<input className={inputCls} type="password" value={newPassword} onChange={(e)=>setNewPassword(e.target.value)} autoComplete="new-password" /></label>
+            <button className={`${btnCls} w-full`} onClick={reset}>Reset password</button>
+            <button className="muted w-full text-sm font-bold" onClick={()=>setMode("login")}>Back to login</button>
+          </div>
+        )}
+        {message ? <p role="status" className="mt-5 rounded-2xl bg-[#171a21] p-4 text-sm font-bold text-white">{message}</p> : null}
       </div>
     </section>
   );
@@ -262,7 +254,7 @@ export function AccountsPanel() {
     if (Object.keys(errors).length) { setMessage(Object.values(errors).join(". ")); return; }
     const strength = passwordStrength(form.password);
     if (!inviteOnly && strength.label === "Weak") {
-      setMessage(`Password weak hai: ${strength.problems.join(", ")}`); return;
+      setMessage(`Password is weak: ${strength.problems.join(", ")}`); return;
     }
     const { hash, salt } = inviteOnly ? { hash: "", salt: "" } : await hashPassword(form.password);
     const invite = inviteOnly ? await makeExpiringToken(72) : null;
