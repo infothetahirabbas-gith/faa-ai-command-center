@@ -30,7 +30,7 @@ describe("13 workflow scenarios, governed logic", () => {
     expect(netProfit(bookings, null, 5000, 2000)).toBeNull();
   });
   it("8 and 9: CEO report and employee comparison stay honest without data", () => {
-    expect(assistantAnswer("Give me today's complete company report").answer).toContain("Data unavailable");
+    expect(assistantAnswer("Give me today's complete company report").answer).toContain("invent nahi karunga");
     expect(targetScore([{ achieved: 80, target: 100, weight: 1 }])).toBe(80);
     expect(targetScore([{ achieved: null, target: 100, weight: 1 }])).toBeNull();
   });

@@ -210,3 +210,69 @@ describe("expandable system", () => {
     expect(JSON.stringify(backup)).not.toContain("secret");
   });
 });
+
+import { DEFAULT_ASSISTANT_LANGUAGE, accuracySections, detectAssistantLanguage, missingDataAnswerRomanUrdu } from "@/lib/voice";
+describe("assistant Roman Urdu default and accuracy", () => {
+  it("defaults Roman Urdu, English only on English writing or selection, Urdu script detected", () => {
+    expect(DEFAULT_ASSISTANT_LANGUAGE).toBe("roman-urdu");
+    expect(detectAssistantLanguage("Aaj ki sales do")).toBe("roman-urdu");
+    expect(detectAssistantLanguage("Show sales today please")).toBe("english");
+    expect(detectAssistantLanguage("Aaj ki sales do", "english")).toBe("english");
+    expect(detectAssistantLanguage("آج کی سیلز بتاؤ")).toBe("urdu");
+  });
+  it("missing data answer is Roman Urdu, names missing source, invents nothing", () => {
+    const answer = missingDataAnswerRomanUrdu("Sales", "CRM database");
+    expect(answer).toContain("invent nahi karunga");
+    expect(answer).toContain("CRM database");
+    expect(answer).toContain("records analyzed 0");
+    expect(answer).not.toMatch(/\b\d{4,}\b/);
+    const sections = accuracySections({ verified: "3 entered records", calculated: "total 1700", recordsAnalyzed: 3, missingSources: ["Meta Ads"] });
+    expect(sections).toContain("Verified fact");
+    expect(sections).toContain("Missing sources: Meta Ads");
+  });
+});
+
+import { SEED_FACTS, findConflicts, knowledgeAnswer, memoryStats, mergeFacts } from "@/lib/knowledge";
+describe("company knowledge memory from both sites", () => {
+  it("seed facts carry source URL and fetched date from both domains", () => {
+    expect(SEED_FACTS.length).toBeGreaterThanOrEqual(15);
+    expect(SEED_FACTS.every((f) => f.sourceUrl.startsWith("https://") && f.fetchedAt === "2026-12-26")).toBe(true);
+    const stats = memoryStats(SEED_FACTS);
+    expect(stats.bySource["flyaviationtravel.com"]).toBeGreaterThan(0);
+    expect(stats.bySource["faatravel.vercel.app"]).toBeGreaterThan(0);
+  });
+  it("merge deduplicates and conflicts stay side by side", () => {
+    expect(mergeFacts(SEED_FACTS, SEED_FACTS)).toHaveLength(SEED_FACTS.length);
+    const conflicts = findConflicts(SEED_FACTS);
+    expect(conflicts.some((c) => c.topic.includes("branch"))).toBe(true);
+  });
+  it("assistant company answer Roman Urdu citing source site", () => {
+    const answer = knowledgeAnswer("Company ki branches aur contact number batao");
+    expect(answer).toContain("03111-248-111");
+    expect(answer).toContain("flyaviationtravel.com");
+    expect(answer).toContain("invent kuch nahi");
+    expect(knowledgeAnswer("random unrelated xyz")).toBeNull();
+  });
+});
+
+import { canSendReply, inboxItems, replyLink, unreadSummary } from "@/lib/inbox";
+describe("inbox agent approval gate", () => {
+  const rec = (id: string, module: string, status: string, extra: object = {}) => ({
+    id, module, title: "Customer A", detail: "Visa price?", service: module === "communication" ? "Email" : "Visa", owner: "", value: null,
+    status, currency: "PKR", employee: "", employeeRole: "", branch: "", phone: "+923001234567",
+    email: "a@example.com", createdAt: "2026-12-26T00:00:00Z", updatedAt: "2026-12-26T01:00:00Z", ...extra,
+  }) as never;
+  it("unread count and Roman Urdu summary", () => {
+    const items = inboxItems([rec("1", "whatsapp", "Unanswered"), rec("2", "communication", "New"), rec("3", "whatsapp", "Answered")]);
+    expect(items.filter((i) => i.unread)).toHaveLength(2);
+    expect(unreadSummary(items)).toContain("Unread kul 2");
+    expect(unreadSummary([])).toContain("invent nahi karunga");
+  });
+  it("no send without approval, links correct after approval", () => {
+    const draft = { itemId: "1", channel: "WhatsApp" as const, recipient: "Customer A", contact: "+92 300 1234567", message: "Assalam o alaikum", approved: false };
+    expect(canSendReply(draft).ok).toBe(false);
+    expect(canSendReply({ ...draft, approved: true }).ok).toBe(true);
+    expect(replyLink(draft)).toContain("wa.me/923001234567");
+    expect(replyLink({ ...draft, channel: "Email", contact: "a@example.com" })).toContain("mailto:a@example.com");
+  });
+});

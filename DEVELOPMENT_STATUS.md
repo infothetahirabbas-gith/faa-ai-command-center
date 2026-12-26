@@ -1,5 +1,14 @@
 # Development Status
 
+## Roman Urdu Assistant, Company Memory, Inbox Agent update, 26 Dec 2026 (v0.5.0)
+
+Owner orders 17:57 to 18:00 PKT:
+
+- Assistant default Roman Urdu (Urdu script toggle, English only if user writes or selects English): greeting, quick commands, answers and voice replies Roman Urdu. Accuracy guardrails in UI, Gemini prompt and local fallback: only entered/connected/published-source data, source, records analyzed, period and missing sources shown, never invent numbers/names/dates, missing data explained in Roman Urdu with how to add/connect, verified fact, calculated, AI interpretation, prediction and recommendation separated.
+- Company Knowledge Brain memory trained from https://flyaviationtravel.com/ and https://faatravel.vercel.app/ (public pages fetched 2026-12-26, facts summarized, no large verbatim copying): 19 seed facts with per-fact source URL and fetched date, memory stats facts per source plus last refresh, conflicts side by side with sources (PRD 6 branches vs 8 offices published on both sites, never silently picked), Refresh memory from website button in Knowledge and Settings via allowlisted server route /api/knowledge/refresh/ (source sites never modified), add/edit/delete memory facts manually, export/import memory JSON with dedupe merge. Assistant answers company questions in Roman Urdu citing the source site.
+- Inbox Agent in WhatsApp and Communication: Connect WhatsApp (official Business Platform) and Connect Email (Gmail OAuth/IMAP fields, server env GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN or EMAIL_IMAP_HOST/USER/PASSWORD, honest Not connected until credentials validate, password never asked in UI), unread list with sender, time, preview, count badge, important first, Roman Urdu unread summary by assistant/voice (WhatsApp unread batao, email check karo, is ko reply do), reply draft with Reply approval screen showing exact recipient and exact message, send only after explicit approval, opened in provider labelled honestly, sent only after provider confirmation, reply log and audit, never auto-send, never fake unread/messages.
+- Tests 82/82 pass, typecheck pass, production build pass, em dash 0, noindex and robots disallow-all remain.
+
 ## Employee, Access, WhatsApp, Gemini, Voice, Expandable update, 26 Dec 2026 (v0.4.0)
 
 Owner orders 17:36 to 17:41 PKT, all implemented and cross-checked:

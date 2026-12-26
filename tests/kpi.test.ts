@@ -59,7 +59,7 @@ describe("assistant intent parser, English and Roman Urdu", () => {
   it("maps Roman Urdu finance command to Finance with missing integration named", () => {
     const intent = parseIntent("Finance aur munafa batao");
     expect(intent.module).toBe("Finance");
-    expect(answerFor(intent)).toContain("Data unavailable from the connected source");
+    expect(answerFor(intent)).toContain("invent nahi karunga");
   });
   it("maps marketing command and detects period", () => {
     const intent = parseIntent("Is mahinay ki marketing performance dikhao");

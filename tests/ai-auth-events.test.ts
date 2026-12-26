@@ -89,7 +89,7 @@ describe("assistant commands from PRD and prompt", () => {
   it("action command proposes with approval level and blocked reason", () => {
     const result = assistantAnswer("Create follow-up tasks for all these customers, assign karo");
     expect(result.actionProposal?.executable).toBe(false);
-    expect(result.answer).toContain("will not claim it done");
+    expect(result.answer).toContain("done kabhi nahi bolunga");
   });
   it("follow-up keeps context", () => {
     const first = parseIntent("Marketing report do");

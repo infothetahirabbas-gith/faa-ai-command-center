@@ -54,7 +54,7 @@ describe("API honest not-connected behaviour", () => {
       method: "POST", body: JSON.stringify({ command: "Aaj ki complete company report do" }) }));
     const body = await res.json();
     expect(body.data.reportCard.recordsAnalyzed).toBeNull();
-    expect(body.data.answer).toContain("Data unavailable");
+    expect(body.data.answer).toContain("invent nahi karunga");
     expect(body.data.audit.action).toBe("ai.assistant.command");
   });
   it("assistant rejects empty command and lists governed tools", async () => {
